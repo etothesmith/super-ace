@@ -44,7 +44,9 @@ SA.W = {
     { id: 'night', name: 'Night Night City', pic: 'pet:dino:sleep', c: '#28406b', bpm: 62, root: 29, mel: [0, 7, 4, 2], lines: [['The sun goes', 'down', '⬇️'], ['The moon comes', 'up', '🌙'], ['The bus says', 'bye', 'bus'], ['The puppy says', 'night night', 'pet:pup:sleep'], ['Rex goes to', 'sleep', 'pet:dino:sleep'], ['Super Ace says', 'shh', 'calm']] }
   ],
   /* Full songs made with Gemini: drop an MP3 in assets/songs and add a line here. words = buttons he can tap along with. */
-  tracks: [],
+  tracks: [
+    { name: 'Your Hero Power', file: 'your-hero-power.mp3', pic: 'sing', c: '#b5482a', bpm: 75, words: [['go', 'car'], ['more', 'cookie'], ['up', '⬆️'], ['down', '⬇️'], ['pop', 'bubbles'], ['stop', '✋🏾']] }
+  ],
   stories: [
     { id: 'beat', name: 'The Lost Beat', pic: 'bot', c: '#1f8f9c', pages: [
       { ace: 'wave', t: 'This is Super Ace. He lives in Beat City.', w: 'hi' },

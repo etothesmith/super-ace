@@ -41,7 +41,7 @@
 
   SA.screens.track = { name: 'Song', back: 'songs', open(el, n) {
     const tr = SA.W.tracks[n]; el.innerHTML = `<div class="stage song" style="--c:${tr.c}"><div class="lights">${'<i></i>'.repeat(9)}</div><div class="singer">${SA.ace('sing')}</div><div class="tapwords">${tr.words.map(([w, p]) => `<button data-w="${w}">${SA.pic(p)}<b>${w}</b></button>`).join('')}</div><button class="bigplay" aria-label="Play">${SA.ic('play')}</button></div>`;
-    const a = new Audio('assets/songs/' + tr.file); a.volume = Math.min(1, SA.set.vol); const bp = $('.bigplay', el), ace = $('.singer .ace', el), li = $$('.lights i', el); let k = 0;
+    const a = new Audio('assets/songs/' + tr.file); a.volume = Math.min(1, SA.set.vol * .75); const bp = $('.bigplay', el), ace = $('.singer .ace', el), li = $$('.lights i', el); let k = 0;
     const id = setInterval(() => { if (a.paused) return; k++; ace.classList.toggle('dip'); li.forEach((x, i) => x.classList.toggle('on', (i + k) % 3 === 0)); }, 60000 / tr.bpm);
     const show = () => { bp.innerHTML = SA.ic(a.paused ? 'play' : 'stop'); bp.setAttribute('aria-label', a.paused ? 'Play' : 'Stop'); }; a.onplay = a.onpause = a.onended = show;
     bp.onclick = () => a.paused ? a.play() : a.pause(); $$('.tapwords button', el).forEach(b => b.onclick = () => { SA.count('taps', b.dataset.w); SA.sparkleOn(b, 8); if (a.paused) SA.say(b.dataset.w); else S.bell(0, 76, .15); });
