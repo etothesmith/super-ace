@@ -5,7 +5,7 @@ A superhero sound, music and first-words app. Plain HTML, CSS and JavaScript: no
 - `js/words.js`: every word, song, rhythm and story. Add more here.
 - `js/core.js`: sound engine, speech, microphone, saved settings
 - `js/listen.js`: word check (browser speech recognition) and "his way" sound matching
-- `assets/voice/`: Ace's boy voice, a synthetic voice made with Gemini text to speech. `tools/voice_lines.js` lists every line; add new clips to `index.json`
+- `assets/voice/`: Ace's boy voice, a synthetic voice made with Gemini text to speech. `pack.mp3` holds every clip and `index.json` holds where each one starts. `tools/voice_lines.js` lists every line
 - `js/play.js`: Power Voice, Say and Go, Beat and Say
 - `js/music.js`: Songs
 - `js/beatmaker.js`: Beat Maker (pads, loops, grid, keys, sound kits, moods, saved beats)

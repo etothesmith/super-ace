@@ -83,15 +83,16 @@
   S.at = (t, fn) => setTimeout(fn, Math.max(0, (t - S.now()) * 1000));
 
   /* ---------- speech: a family recording first, then Ace's boy voice (assets/voice), then the device's voice ---------- */
-  let tok = 0, clip, nodes = []; const pack = new Set(), bufs = {};
+  let tok = 0, clip, nodes = []; const pack = new Map(), bufs = {}; let packData;       // every line is one small MP3 inside pack.mp3; index.json holds [start, length]
   SA.key = w => String(w).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, ' ').trim();
-  SA.loadPack = () => fetch('assets/voice/index.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(k => pack.add(k))).catch(() => {});
+  SA.loadPack = () => fetch('assets/voice/index.json').then(r => r.ok ? r.json() : {}).then(l => { for (const k in l) pack.set(k, l[k]); return packLoad(); }).catch(() => {});
+  const packLoad = () => packData || (packData = fetch('assets/voice/pack.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).catch(e => { packData = null; throw e; }));
   SA.hush = () => { tok++; if (clip) { clip.pause(); clip = null; } nodes.forEach(n => { try { n.stop(); } catch (e) {} }); nodes = []; if ('speechSynthesis' in window) speechSynthesis.cancel(); };
   SA.voices = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : [];
   const pickVoice = () => { const vs = SA.voices(); return vs.find(v => v.name === SA.set.voice) || ['Samantha', 'Ava', 'Google US English', 'Aria', 'Jenny'].map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /US/i.test(v.lang)) || vs[0]; };
   /* finds the clip for a line, or joins clips it already has: "I want" + "more" + "music" */
-  SA.clips = text => { const k = SA.key(text); if (pack.has(k)) return [k]; const w = k.split(' '), out = []; let i = 0; while (i < w.length) { let n = w.length - i; while (n && !pack.has(w.slice(i, i + n).join(' '))) n--; if (!n) return null; out.push(w.slice(i, i + n).join(' ')); i += n; } return out.length ? out : null; };
-  const load = k => bufs[k] || (bufs[k] = fetch('assets/voice/' + k.replace(/ /g, '_') + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).catch(e => { delete bufs[k]; throw e; }));
+  SA.clips = text => { const k = SA.key(text).replace(/\b(1|2|5|10|15)\b/g, n => ({ 1: 'one', 2: 'two', 5: 'five', 10: 'ten', 15: 'fifteen' })[n]); if (pack.has(k)) return [k]; const w = k.split(' '), out = []; let i = 0; while (i < w.length) { let n = w.length - i; while (n && !pack.has(w.slice(i, i + n).join(' '))) n--; if (!n) return null; out.push(w.slice(i, i + n).join(' ')); i += n; } return out.length ? out : null; };
+  const load = k => bufs[k] || (bufs[k] = packLoad().then(d => { const [s, n] = pack.get(k); return d.slice(s, s + n); }).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).catch(e => { delete bufs[k]; throw e; }));
   SA.say = (text, o = {}) => {
     SA.hush(); const my = tok, est = .5 + String(text).length * .085 / (o.rate || SA.set.rate);
     SA.mic.mute(est);
