@@ -229,3 +229,24 @@ select,textarea{font:inherit;font-size:17px;background:var(--panel);color:var(--
 @media(orientation:landscape) and (max-height:560px){.scene.two{padding:54px 0 0 12px;box-sizing:border-box;align-items:stretch}.ch{height:auto;min-height:0}.ch img{height:60%}.dr{height:auto;flex:1;min-height:0}.door{padding-top:6px;gap:8px}.leaf{border-width:7px}.leaf span{width:18px;height:18px;right:10px}.dots.big i{width:28px;height:28px}.dots.big{padding:0 0 6px}.door .heard{position:absolute;left:12px;top:0;text-align:left}.picks .emo{font-size:11dvh}}
 .petst .bub2{top:66px}
 @media(orientation:landscape) and (max-height:560px){.chk{top:3px;min-height:36px;font-size:13px;padding:0 11px}.petst .bub2{top:44px}.scene.two{padding-top:44px}}
+/* guide: button tour, "is this what you want?" card (green yes / red back), ❓ button */
+.sg-layer{position:fixed;inset:0;z-index:60;cursor:pointer}
+.sg-ring{position:fixed;border:6px solid #f7c04a;border-radius:26px;box-shadow:0 0 0 9999px rgba(6,20,30,.62),0 0 24px 8px rgba(247,192,74,.8);transition:left .45s,top .45s,width .45s,height .45s;pointer-events:none}
+.sg-ring.pop{animation:sgPulse 1.4s ease-in-out infinite}@keyframes sgPulse{50%{transform:scale(1.05)}}
+.sg-hand{position:fixed;font-size:54px;transition:left .45s,top .45s;pointer-events:none;animation:sgUp .9s ease-in-out infinite}.sg-hand.dn{transform:rotate(180deg);animation-name:sgDn}
+@keyframes sgUp{50%{translate:0 -12px}}@keyframes sgDn{50%{translate:0 12px}}
+.sg-cap{position:fixed;left:50%;bottom:calc(92px + var(--sab));transform:translateX(-50%);width:min(90vw,480px);background:#fff8e6;color:#123547;border:4px solid #123547;border-radius:22px;padding:12px 16px;font-size:20px;font-weight:600;text-align:center;pointer-events:none}
+.sg-cap.low{bottom:auto;top:calc(84px + var(--sat))}
+.sg-skip{position:fixed;left:14px;bottom:calc(14px + var(--sab));min-width:110px;height:64px;border-radius:32px;background:#fff8e6;color:#123547;font-size:22px;font-weight:700}
+.sg-confirm{position:fixed;inset:0;z-index:55;background:rgba(6,20,30,.62);display:grid;place-items:center;padding:16px}
+.sg-card{width:min(92vw,460px);background:#fff8e6;color:#123547;border:6px solid #f7c04a;border-radius:34px;padding:18px 18px 22px;text-align:center}
+.sg-pic{display:flex;justify-content:center;align-items:center;min-height:110px}.sg-pic>*{width:120px;height:120px;max-height:120px}.sg-pic .num{font-size:80px;width:auto;height:auto}
+.sg-name{font-size:30px;font-weight:700;margin-top:4px}.sg-ask{font-size:20px;opacity:.8;margin:6px 0 16px}
+.sg-btns{display:flex;gap:18px;justify-content:center}
+.sg-btns button{flex:1;max-width:190px;min-height:120px;border-radius:32px;border:6px solid #fff;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sg-btns b{font-size:58px;line-height:1}.sg-btns small{font-size:22px;font-weight:700}
+.sg-yes{background:#2fae5a;box-shadow:0 8px 0 #1f7d40}.sg-no{background:#e65a5a;box-shadow:0 8px 0 #a83d3d}
+.sg-btns .nudge{animation:sgPulse 1s ease-in-out 3}
+.sg-q{position:fixed;top:calc(14px + var(--sat));right:14px;z-index:6;width:56px;height:56px;border-radius:16px;background:var(--panel);font-size:30px}
+.sg-qt{font-size:26px}.sg-qt[hidden],.sg-q[hidden]{display:none}
+.sg-glow{box-shadow:0 0 0 6px #f7c04a,0 0 26px 10px rgba(247,192,74,.8)!important}
