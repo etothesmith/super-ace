@@ -1,0 +1,85 @@
+/* All the words, songs, rhythms and stories. Edit this file to add more; no other code has to change. */
+SA.W = {
+  /* Talk board. The order IS the position on screen: keep it fixed so his hands learn where words live. */
+  board: [
+    ['I want', '🙋🏾‍♂️', 'who'], ['more', '➕', 'do'], ['go', '🟢', 'do'], ['stop', '✋🏾', 'do'],
+    ['help', '🆘', 'do'], ['all done', '🏁', 'say'], ['yes', '👍🏾', 'say'], ['no', '👎🏾', 'say'],
+    ['eat', '🍽️', 'do'], ['drink', '🥤', 'do'], ['play', '🧸', 'do'], ['music', '🎵', 'thing'],
+    ['up', '⬆️', 'how'], ['open', '📦', 'do'], ['look', '👀', 'do'], ['bathroom', '🚽', 'thing'],
+    ['happy', '😀', 'how'], ['sad', '😢', 'how'], ['mad', '😠', 'how'], ['hurt', '🤕', 'how'],
+    ['tired', '🥱', 'how'], ['too loud', '🙉', 'how'], ['break', '🛋️', 'thing'], ['hug', '🤗', 'say']
+  ],
+  /* Say and Go: lead-in, then a pause for him, then the thing happens. */
+  go: [
+    { w: 'go', lead: 'Ready, set', pic: 'car', act: 'drive' },
+    { w: 'pop', lead: 'Bubbles go', pic: 'bubbles', act: 'pop' },
+    { w: 'up', lead: 'Super Ace goes', pic: 'ace', act: 'up' },
+    { w: 'more', lead: 'Cookie! I want', pic: 'cookie', act: 'more' },
+    { w: 'on', lead: 'Turn the light', pic: 'light', act: 'on' },
+    { w: 'ball', lead: 'Bounce the', pic: 'ball', act: 'bounce' },
+    { w: 'woof', lead: 'The puppy says', pic: 'dog', act: 'wiggle' },
+    { w: 'bye', lead: 'The bus is leaving. Say', pic: 'bus', act: 'drive' },
+    { w: 'open', lead: 'Who is in the box?', pic: 'box', act: 'open' },
+    { w: 'choo', lead: 'The train goes choo', pic: 'train', act: 'drive' },
+    { w: 'quack', lead: 'The duck says', pic: 'duck', act: 'wiggle' },
+    { w: 'eat', lead: 'Apple! Time to', pic: 'apple', act: 'bounce' },
+    { w: 'hi', lead: 'Here comes Rex! Say', pic: 'pet:dino:wave', act: 'wiggle' },
+    { w: 'boom', lead: 'Boom Bot goes', pic: 'bot', act: 'boom' }
+  ],
+  /* Beat and Say: two beats, two drums, low note then high note. */
+  beats: [
+    ['bye', 'bye', 'bus'], ['bub', 'ble', 'bubbles'], ['go', 'go', 'car'], ['wa', 'ter', 'water'], ['pup', 'py', 'dog'],
+    ['more', 'please', 'cookie', 1], ['all', 'done', 'cheer', 1], ['light', 'on', 'light', 1], ['my', 'turn', 'wave', 1], ['help', 'me', 'listen', 1], ['ap', 'ple', 'apple'], ['di', 'no', 'pet:dino:sit'], ['choo', 'choo', 'train'], ['quack', 'quack', 'duck'], ['ro', 'bot', 'bot']
+  ],
+  /* Songs. Each line: lead-in, target word, picture (name from assets/obj or assets/ace, or an emoji/text). */
+  songs: [
+    { id: 'go', name: 'Ready Set Go', pic: 'car', c: '#2f9e6e', bpm: 76, root: 33, mel: [0, 7, 3, 10], lines: [['Ready, set', 'go', 'car'], ['Give me some', 'more', 'cookie'], ['Turn it', 'up', '⬆️'], ['Bring it', 'down', '⬇️'], ['Bubbles', 'pop', 'bubbles'], ['Now we', 'stop', '✋🏾']] },
+    { id: 'count', name: 'Count It Up', pic: 'ball', c: '#d9603b', bpm: 80, root: 31, mel: [0, 3, 7, 12], lines: ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'].map((w, i) => [['Here comes', 'Now we got', 'Bass says', 'Clap for'][i % 4], w, '#' + (i + 1)]) },
+    { id: 'abc', name: 'Letter Drip', pic: 'bus', c: '#c98a12', bpm: 78, root: 36, mel: [0, 5, 7, 10], lines: [['A is for', 'Ace', 'wave'], ['B is for', 'ball', 'ball'], ['C is for', 'car', 'car'], ['D is for', 'dog', 'dog'], ['L is for', 'light', 'light'], ['W is for', 'water', 'water']] },
+    { id: 'body', name: 'Move It', pic: 'cheer', c: '#1f8f9c', bpm: 84, root: 34, mel: [0, 3, 5, 7], lines: [['Clap your', 'hands', '👏🏾'], ['Stomp your', 'feet', '🦶🏾'], ['Touch your', 'nose', '👃🏾'], ['Tap your', 'head', 'wave'], ['Reach up', 'high', 'cheer'], ['Now sit', 'down', 'calm']] },
+    { id: 'feel', name: 'Feelings Flow', pic: 'calm', c: '#4a6fc4', bpm: 70, root: 29, mel: [0, 7, 12, 3], lines: [['Sunny day, I feel', 'happy', '😀'], ['Rainy day, I feel', 'sad', '😢'], ['Big hot face, I feel', 'mad', '😠'], ['Long, long day, I feel', 'tired', '🥱'], ['Deep, deep breath, I feel', 'calm', 'calm'], ['Any day at all, I am', 'loved', '💚']] },
+    { id: 'help', name: 'Hero Words', pic: 'listen', c: '#8a5a33', bpm: 74, root: 32, mel: [0, 10, 7, 3], lines: [['When it is hard, I say', 'help', '🆘'], ['When I am finished,', 'all done', '🏁'], ['When it is too much,', 'break', '🛋️'], ['When I like it,', 'yes', '👍🏾'], ['When I do not,', 'no', '👎🏾'], ['When I see a friend,', 'hi', 'wave']] },
+    { id: 'pets', name: 'Hero Pet Party', pic: 'pet:pup:dance', c: '#2a6f86', bpm: 88, root: 31, mel: [0, 4, 7, 9], lines: [['Puppy on the beat goes', 'woof', 'pet:pup:sit'], ['Kitty on the beat goes', 'meow', 'pet:kitten:sit'], ['Dino on the beat goes', 'roar', 'pet:dino:dance'], ['Bunny on the beat goes', 'hop', 'pet:bunny:sit'], ['Ducky on the beat goes', 'quack', 'duck'], ['Fishy on the beat goes', 'blub', 'fish']] },
+    { id: 'color', name: 'Color Flow', pic: 'truck', c: '#7a3f8f', bpm: 82, root: 35, mel: [0, 3, 7, 5], lines: [['Fire truck is', 'red', 'truck'], ['Train on the track is', 'blue', 'train'], ['Duck in the tub is', 'yellow', 'duck'], ['Ace has a suit that is', 'green', 'wave'], ['Fish in the sea is', 'orange', 'fish'], ['Puppy is my friend, he is', 'brown', 'pet:pup:sit']] },
+    { id: 'night', name: 'Night Night City', pic: 'pet:dino:sleep', c: '#28406b', bpm: 62, root: 29, mel: [0, 7, 4, 2], lines: [['The sun goes', 'down', '⬇️'], ['The moon comes', 'up', '🌙'], ['The bus says', 'bye', 'bus'], ['The puppy says', 'night night', 'pet:pup:sleep'], ['Rex goes to', 'sleep', 'pet:dino:sleep'], ['Super Ace says', 'shh', 'calm']] }
+  ],
+  /* Full songs made with Gemini: drop an MP3 in assets/songs and add a line here. words = buttons he can tap along with. */
+  tracks: [],
+  stories: [
+    { id: 'beat', name: 'The Lost Beat', pic: 'bot', c: '#1f8f9c', pages: [
+      { ace: 'wave', t: 'This is Super Ace. He lives in Beat City.', w: 'hi' },
+      { ace: 'listen', obj: 'bot', t: 'Boom Bot lost his beat. Ace listens.', w: 'oh no' },
+      { ace: 'fly', t: 'Ace can fly! Up he goes.', w: 'up' },
+      { ace: 'listen', obj: 'bus', t: 'Is the beat in the bus? Beep beep!', w: 'beep' },
+      { ace: 'listen', obj: 'dog', t: 'Is the beat with the puppy? Yes! The puppy has it.', w: 'yes' },
+      { ace: 'cheer', obj: 'bot', t: 'Boom Bot has his beat back!', w: 'boom' }] },
+    { id: 'loud', name: 'The Too-Loud Day', pic: 'listen', c: '#4a6fc4', pages: [
+      { ace: 'wave', obj: 'bus', t: 'Super Ace rides the bus into the city.', w: 'go' },
+      { ace: 'listen', t: 'Honk! Beep! Clang! The city is too loud today.', w: 'too loud' },
+      { ace: 'listen', t: 'Ace puts his hero headphones on.', w: 'on' },
+      { ace: 'listen', obj: 'bot', t: 'He tells Boom Bot, I need a break.', w: 'break' },
+      { ace: 'calm', t: 'They find a quiet spot. Breathe in. Breathe out.', w: 'ahh' },
+      { ace: 'cheer', t: 'Ace feels better. Taking a break is a hero move.', w: 'yay' }] },
+    { id: 'help', name: 'Help, Boom Bot!', pic: 'cookie', c: '#8a5a33', pages: [
+      { ace: 'wave', obj: 'cookie', t: 'Super Ace sees a cookie. Mmm!', w: 'mmm' },
+      { ace: 'listen', obj: 'cookie', t: 'It is way up high. He cannot reach it.', w: 'up' },
+      { ace: 'sing', obj: 'bot', t: 'Heroes ask for help. Ace asks Boom Bot.', w: 'help' },
+      { ace: 'fly', obj: 'cookie', t: 'Boom Bot gives him a boost. Ready, set...', w: 'go' },
+      { ace: 'cheer', obj: 'cookie', t: 'They got it! One for Ace. One more for Boom Bot.', w: 'more' },
+      { ace: 'calm', t: 'Yum. The cookies are gone.', w: 'all done' }] },
+    { id: 'rex', name: 'Rex Wants to Play', pic: 'pet:dino:wave', c: '#d9603b', pages: [
+      { ace: 'wave', obj: 'pet:dino:wave', t: 'Rex is a dino. Rex wants to play!', w: 'play' },
+      { ace: 'cheer', obj: 'pet:dino:run', t: 'Ace throws the ball. Ready, set...', w: 'go' },
+      { ace: 'listen', obj: 'pet:dino:run', t: 'Rex brings it back. He wants it again.', w: 'more' },
+      { ace: 'listen', obj: 'pet:dino:eat', t: 'Now Rex is hungry. Chomp, chomp.', w: 'eat' },
+      { ace: 'cheer', obj: 'pet:dino:hug', t: 'Rex gives Ace a big dino hug.', w: 'hug' },
+      { ace: 'calm', obj: 'pet:dino:sleep', t: 'Shh. Rex is sleeping.', w: 'shh' }] },
+    { id: 'train', name: 'The New Train', pic: 'train', c: '#2f9e6e', pages: [
+      { ace: 'wave', t: 'Today is different. Ace always takes the bus.', w: 'bus' },
+      { ace: 'listen', obj: 'train', t: 'Today there is no bus. Today it is a train.', w: 'oh' },
+      { ace: 'calm', t: 'New things can feel big. Ace takes a slow breath.', w: 'ahh' },
+      { ace: 'listen', obj: 'pet:pup:sit', t: 'Bolt sits next to him. Bolt will help.', w: 'help' },
+      { ace: 'cheer', obj: 'train', t: 'Here we go! The train says...', w: 'choo' },
+      { ace: 'cheer', obj: 'pet:pup:dance', t: 'Ace did a new thing!', w: 'yay' }] }
+  ]
+};
