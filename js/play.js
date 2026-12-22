@@ -6,7 +6,7 @@
 
   /* ---------- Power Voice: any sound makes something wonderful happen ---------- */
   SA.screens.power = { name: 'Power Voice', open(el) {
-    SA.menu(el, [{ go: 'fly', name: 'Fly', pic: SA.ace('fly'), c: '#2f9e6e' }, { go: 'city', name: 'Light the City', pic: SA.obj('light'), c: '#c98a12' }, { go: 'echo', name: 'Echo Bot', pic: SA.obj('bot'), c: '#1f8f9c' }]);
+    SA.menu(el, [{ go: 'fly', name: 'Fly', pic: SA.ace('fly'), c: '#2f9e6e' }, { go: 'city', name: 'Light the City', pic: SA.obj('light'), c: '#c98a12' }, { go: 'echo', name: 'Echo Bot', pic: SA.obj('bot'), c: '#1f8f9c' }, { go: 'does', name: 'What Can Ace Do?', pic: SA.ace('jump'), c: '#4a6fc4' }, { go: 'mouth', name: 'Mouth Moves', pic: SA.ace('ooh'), c: '#d9603b' }, { go: 'party', name: 'Hero Dance', pic: SA.ace('dance_l'), c: '#8a4a8f' }]);
   } };
 
   SA.screens.fly = { name: 'Fly', back: 'power', say: 'Make a sound. Any sound! Ace flies.', open(el) {
@@ -41,7 +41,7 @@
     const bl = $$('.blds i', el), order = bl.map((_, i) => i).sort(() => Math.random() - .5), cap = t => { $('.heard', el).textContent = t; }; let n = 0, busy = false, miss = 0, stop = () => {}, idle;
     const lit = async m => {
       if (busy) return; miss = 0; cap(m || ''); bl[order[n]].classList.add('lit'); S.bell(0, 60 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][n], .2); n++; nudge();
-      if (n === N) { busy = true; clearTimeout(idle); $('.cityace', el).innerHTML = SA.ace('cheer'); S.yay(); M.mute(1.5); await wait(900); await SA.say('You lit up the whole city!'); if (!el.isConnected) return; if (done) return done(); await wait(2500); if (!el.isConnected) return; bl.forEach(b => b.classList.remove('lit')); $('.cityace', el).innerHTML = SA.ace('sing'); n = 0; busy = false; cap(''); nudge(); }
+      if (n === N) { busy = true; clearTimeout(idle); $('.cityace', el).innerHTML = SA.ace('cheer'); SA.trick($('.cityace .ace', el), 'dance', 'cheer'); S.yay(); M.mute(1.5); await wait(900); await SA.say('You lit up the whole city!'); if (!el.isConnected) return; if (done) return done(); await wait(2500); if (!el.isConnected) return; bl.forEach(b => b.classList.remove('lit')); $('.cityace', el).innerHTML = SA.ace('sing'); n = 0; busy = false; cap(''); nudge(); }
     };
     /* quiet for a while: Ace says the word once more. He never turns the light on for a wrong word. */
     const nudge = () => { clearTimeout(idle); if (!any) idle = setTimeout(async () => { if (!el.isConnected || busy) return; if (!M.active && !SA.ear.busy) await SA.say('light!'); nudge(); }, SA.set.wait * 1600); };
@@ -95,7 +95,7 @@
   SA.screens.saygo = { name: 'Say and Go', open(el) {
     const L = SA.W.go; let i = 0, token = 0, t = null;
     el.innerHTML = `<div class="stage say"><div class="scene"></div>${SA.cueHTML}<div class="nav"><button class="prev" aria-label="Last word">${SA.ic('prev')}</button><button class="again" aria-label="Do it again">${SA.ic('again')}</button><button class="next" aria-label="Next word">${SA.ic('next')}</button></div></div>`;
-    const cap = x => { $('.heard', el).textContent = x; }; SA.checkPill($('.stage', el)); const sc = $('.scene', el), wd = $('.word', el), pose = p => $('.cue .ace', el).src = `assets/ace/${p}.webp`;
+    const cap = x => { $('.heard', el).textContent = x; }; SA.checkPill($('.stage', el)); const sc = $('.scene', el), wd = $('.word', el), pose = p => SA.pose($('.cue .ace', el), p);
     async function trial(n = 0) {
       const my = ++token, it = L[i], ok = () => my === token && el.isConnected; t = null; cap('');
       wd.classList.remove('live', 'yes', 'near'); $('b', wd).textContent = it.w; pose('wave'); if (n === 0 || it.act !== 'more') SA.scene(sc, it); sc.classList.remove('act', 'helped');

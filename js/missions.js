@@ -49,7 +49,7 @@
   };
   function turns(el, l, x, make) {
     el.innerHTML = `<div class="stage say mis"><div class="scene"></div>${SA.cueHTML}<div class="dots">${'<i></i>'.repeat(l.turns.length)}</div></div>`; SA.checkPill($('.stage', el));
-    const u = { sc: $('.scene', el), wd: $('.word', el), cap: t => { $('.heard', el).textContent = t; }, t: null }, pose = p => $('.cue .ace', el).src = `assets/ace/${p}.webp`; let on = true, i = 0, cur; const ok = () => on && el.isConnected;
+    const u = { sc: $('.scene', el), wd: $('.word', el), cap: t => { $('.heard', el).textContent = t; }, t: null }, pose = p => SA.pose($('.cue .ace', el), p); let on = true, i = 0, cur; const ok = () => on && el.isConnected;
     (async () => {
       await x.intro; for (; i < l.turns.length; i++) {
         if (!ok()) return; u.cap(''); u.wd.classList.remove('yes', 'near', 'live'); pose('wave'); u.sc.classList.remove('act', 'helped'); cur = make(l.turns[i], u); u.t = null; await wait(350);
@@ -66,7 +66,7 @@
     n = +n; const l = LV[n]; let stop, bar, gone = false; $('#title').textContent = l.name;
     const done = () => {
       if (gone) return; stop && stop(); bar(); stop = bar = null; SA.onStar = null; played()[n] = Math.min(3, (played()[n] || 0) + 1); SA.save(); const nx = LV[n + 1];
-      el.innerHTML = `<div class="stage mid won">${SA.ace('cheer')}<h2>Mission complete!</h2><div class="stars">${stars(n)}</div><div class="chips"><button class="ag">Play again</button>${nx ? `<button class="on" data-go="mission:${n + 1}">Next: ${nx.name}</button>` : '<button class="on" data-go="missions">All missions</button>'}</div></div>`; $('.ag', el).onclick = () => SA.go('mission:' + n); S.yay(); SA.sparkleOn($('.won .ace', el), 24); SA.say('Mission complete! You are a hero!');
+      el.innerHTML = `<div class="stage mid won">${SA.ace('cheer')}<h2>Mission complete!</h2><div class="stars">${stars(n)}</div><div class="chips"><button class="ag">Play again</button>${nx ? `<button class="on" data-go="mission:${n + 1}">Next: ${nx.name}</button>` : '<button class="on" data-go="missions">All missions</button>'}</div></div>`; $('.ag', el).onclick = () => SA.go('mission:' + n); S.yay(); SA.sparkleOn($('.won .ace', el), 24); (async () => { for (const t of ['jump', 'dance', 'clap', 'proud']) { const i = $('.won .ace', el); if (!i) return; await SA.trick(i, t, 'cheer'); } })(); SA.say('Mission complete! You are a hero!');
     };
     const intro = SA.say(l.say); stop = RUN[l.type](el, l, { done, intro }); bar = SA.voiceBar(el, { long: 'Hold', again: 'Knock', any: 'Light!', city: 'Light!' }[l.type] || 'Tap');
     return () => { gone = true; stop && stop(); bar && bar(); SA.onStar = null; };

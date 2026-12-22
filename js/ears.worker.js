@@ -47,7 +47,7 @@ const rate = (x, k) => { const n = Math.floor((x.length - 1) / k), y = new Float
 const twin = (a, b) => (T.w[a] || []).some(x => (T.w[b] || []).some(y => x.join() === y.join()));
 /* Two listens: as it is, then slowed and lowered 18%, which brings a small child's voice closer to what the model knows. */
 async function check(x, targets) {
-  const near = [...new Set(targets.flatMap(w => T.n[w] || []))], all = [...new Set([...targets, ...near])], res = {}; let other = null; targets.forEach(w => res[w] = { m: -99, s: -99 });
+  const near = [...new Set(targets.flatMap(w => (T.n[w] || []).slice(0, targets.length > 4 ? 3 : 16)))], all = [...new Set([...targets, ...near])], res = {}; let other = null; targets.forEach(w => res[w] = { m: -99, s: -99 });
   for (const k of [1, .82]) {
     const h = await encode(k === 1 ? x : rate(x, k)), g = await free(h), R = await score(h, all);
     for (const w of targets) { const c = Math.max(g, ...near.filter(u => !targets.includes(u) && !twin(u, w)).map(u => R[u]), ...targets.filter(u => u !== w && !twin(u, w)).map(u => R[u])); const m = R[w] - c; if (m > res[w].m) res[w] = { m, s: R[w] }; }

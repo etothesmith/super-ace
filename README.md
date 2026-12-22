@@ -6,6 +6,7 @@ A superhero sound, music and first-words app. Plain HTML, CSS and JavaScript: no
 - `js/core.js`: sound engine, speech, microphone, saved settings
 - `js/listen.js`: word check, "his way" sound matching, and what counts as a turn
 - `js/ears.worker.js`, `assets/ears/`: the on-device word model. It asks "was that this word?" and scores the sound against the target, similar-sounding words and a free guess. Model: [sherpa-onnx KWS zipformer](https://github.com/k2-fsa/sherpa-onnx) (Apache 2.0), run with [onnxruntime-web](https://github.com/microsoft/onnxruntime) (MIT). `table.json` holds each word's spellings and rivals; a new target word needs an entry there
+- `js/hero.js`: Ace's animated poses and mouth shapes, Mouth Moves, What Can Ace Do?, Hero Dance, Word Cards (13 sets) and the letter and number games. New card words also need an entry in `assets/ears/table.json`
 - `js/missions.js`: Hero Missions, eight levels from any sound to two words together
 - `assets/voice/`: Ace's boy voice, a synthetic voice made with Gemini text to speech. `pack.mp3` holds every clip and `index.json` holds where each one starts. `tools/voice_lines.js` lists every line
 - `js/play.js`: Power Voice, Say and Go, Beat and Say
