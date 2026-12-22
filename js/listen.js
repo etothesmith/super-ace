@@ -1,24 +1,26 @@
-/* Word check. Three ways to hear a word, used together when the device allows it:
-   1. "His way": a grown-up saves up to 4 examples of how HE says a word. Matching runs on the device.
-   2. The browser's own speech recognition (on the device where the browser can, otherwise the browser maker's service). Off until a grown-up turns it on.
-   3. No match? Any sound is still welcomed as "I heard you", never as "correct" and never as "wrong". */
+/* Word check. Two ways to hear a word, both on this device:
+   1. Word model (ears.worker.js): compares his sound with the word on screen, words that sound like it, and a free guess.
+   2. "His way": a grown-up saves up to 4 examples of how HE says a word.
+   No match? The sound is still welcomed as "I heard you", never as "correct" and never as "wrong". */
 (function () {
-  const { snd: S, mic: M } = SA, SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const L = SA.ear = { can: !!SR, broken: '' };
+  const { snd: S, mic: M } = SA;
+  const L = SA.ear = { state: 'off', busy: 0 }; const tell = () => dispatchEvent(new Event('ears'));
 
-  /* ---------- comparing spoken text with the target word ---------- */
-  const ALT = { go: 'goh goat gold though', up: 'uh of hop app', pop: 'pup papa pawp hop', more: 'moor maw mor moore mow', on: 'an own aunt', ball: 'bawl bow bal paul baw', woof: 'wolf roof wuff ruff', bye: 'by buy bi', open: 'oh pen opun hopen', choo: 'chew two too shoe', quack: 'quick crack wack whack', eat: 'eet it heat', hi: 'high hai hey', boom: 'bloom room bum', 'choo choo': 'choochoo chew chew', 'bye bye': 'byebye bubye', bubble: 'bubba bobble', water: 'wawa what are', puppy: 'poppy papi', dino: 'dyno', yes: 'yeah yep', no: 'know nope', one: 'won', two: 'to too', four: 'for', eight: 'ate', help: 'hope', stop: 'top', please: 'peas', blue: 'blew boo', red: 'read bread', cookie: 'cooky', apple: 'apo' };
-  const clean = t => String(t).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\b(\d+)\b/g, n => ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || n).replace(/ +/g, ' ').trim();
-  /* rough "how it sounds": groups sounds that young talkers swap (t/d, p/b, k/g, s/sh/th, w/r/l) */
-  const code = w => w.replace(/ph/g, 'f').replace(/ck|c(?![ieh])|q/g, 'k').replace(/sh|th|ch|c|z|x/g, 's').replace(/wh/g, 'w').replace(/[bp]/g, 'B').replace(/[dt]/g, 'D').replace(/[gk]/g, 'G').replace(/[sj]/g, 'S').replace(/[fv]/g, 'F').replace(/[wrl]/g, 'W').replace(/[mn]/g, 'N').replace(/h/g, '').replace(/[aeiouy]+/g, 'a').replace(/(.)\1+/g, '$1');
-  const dist = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] !== b[j - 1])); p = c; } return p[b.length]; };
-  /* 2 = the word, 1 = a close try, 0 = something else */
-  L.score = (heard, word) => {
-    const h = clean(heard), w = clean(word); if (!h || !w) return 0; const hs = h.split(' '), n = w.split(' ').length;
-    const spans = hs.map((_, i) => hs.slice(i, i + n).join(' ')); if (spans.includes(w) || h.replace(/ /g, '') === w.replace(/ /g, '')) return 2;
-    const alts = ALT[w] ? ALT[w].split(' ') : []; if (hs.some(x => alts.includes(x))) return hs.length <= 2 ? 2 : 1;
-    if (hs.length > n + 2) return 0; const cw = code(w); return [...spans, ...hs].some(x => { const c = code(x); return c === cw || (cw.length > 3 && dist(c, cw) <= 1) || (w.length > 3 && dist(x, w) <= 1); }) ? 1 : 0;
+  /* ---------- the word model, in the background so play stays smooth ---------- */
+  let W, seq = 0; const jobs = new Map();
+  L.load = () => {
+    if (L.state !== 'off') return; L.state = 'loading'; tell(); const fail = m => { L.state = 'fail'; L.why = m; jobs.forEach(f => f(null)); jobs.clear(); tell(); };
+    try { W = new Worker('js/ears.worker.js'); } catch (e) { return fail(String(e)); }
+    W.onerror = e => fail(e.message || 'blocked'); W.onmessage = ({ data: d }) => { if (d.ready) { L.state = 'ready'; tell(); } else if (d.fail) fail(d.fail); else { const f = jobs.get(d.id); jobs.delete(d.id); if (f) f(d.err ? null : d); } };
+  };
+  const to16 = async b => { const n = Math.ceil(b.duration * 16000); try { const o = new OfflineAudioContext(1, n, 16000), s = o.createBufferSource(); s.buffer = b; s.connect(o.destination); s.start(); return (await o.startRendering()).getChannelData(0).slice(); } catch (e) { const x = b.getChannelData(0), k = b.sampleRate / 16000, y = new Float32Array(n); for (let i = 0; i < n; i++) { let q = 0, c = 0; for (let j = Math.floor(i * k); j < (i + 1) * k && j < x.length; j++) { q += x[j]; c++; } y[i] = q / (c || 1); } return y; } };
+  /* ask(words, sound) -> {word, kind: 'word' | 'close' | 'sound', other}. The two cut-offs were set on test voices: see README. */
+  L.fit = { word: (m, s) => m - .5 * Math.max(0, -s - 3) >= -2, close: (m, s) => m - .4 * Math.max(0, -s - 4) >= -3.2 };      // m: lead over the best rival, s: how sure
+  L.ask = async (words, buf) => {
+    if (L.state !== 'ready' || !buf) return null; L.busy++; let r;
+    try { const x = await to16(buf); let pk = 1e-3; for (const v of x) pk = Math.max(pk, Math.abs(v)); for (let i = 0; i < x.length; i++) x[i] *= .5 / pk; const id = ++seq; r = await new Promise(ok => { jobs.set(id, ok); W.postMessage({ id, x, words: words.map(SA.key) }, [x.buffer]); setTimeout(() => { if (jobs.delete(id)) ok(null); }, 9000); }); } finally { L.busy--; }
+    if (!r) return null; const hit = f => words.filter(w => f(r.res[SA.key(w)].m, r.res[SA.key(w)].s)).sort((a, b) => r.res[SA.key(b)].m - r.res[SA.key(a)].m)[0]; let w = hit(L.fit.word); if (w) return { word: w, kind: 'word', raw: r }; w = hit(L.fit.close); if (!w && words.length === 2) { const [p, q] = words.map(x => r.res[SA.key(x)]), i = p.s > q.s ? 0 : 1; if (Math.abs(p.s - q.s) > 6 && (i ? q : p).m > -5.5) w = words[i]; }      // two choices: clearly nearer one of them
+    return w ? { word: w, kind: 'close', raw: r } : { word: '', kind: 'sound', other: r.other, raw: r };
   };
 
   /* ---------- "his way": sound shapes compared on the device ---------- */
@@ -40,35 +42,24 @@
   L.match = (w, buf) => { const mine = his()[SA.key(w)]; if (!mine || !buf) return null; const s = L.shape(buf.getChannelData(0), buf.sampleRate); if (!s) return null; const best = l => Math.min(...l.map(x => L.dtw(s, x))), d = best(mine); let own = 0; if (mine.length > 1) { let c = 0; mine.forEach((x, i) => mine.forEach((y, j) => { if (i < j) { own += L.dtw(x, y); c++; } })); own /= c; } let o = 99; for (const k in his()) if (k !== SA.key(w)) o = Math.min(o, best(his()[k])); return { d, own, other: o, ok: d < Math.min(L.MAX, own ? Math.max(1.5, own * 1.4) : L.MAX * .85) && d < o * .95 }; };
   L.MAX = 2.25;
 
-  /* ---------- browser speech recognition ---------- */
-  L.on = () => !!SA.set.check && L.can && !L.broken;
-  /* hear(word, cb): cb gets {level: 2|1|0, text} for each thing heard. Returns stop(). */
-  L.hear = (word, cb, onSound) => {
-    if (!L.on()) return () => {}; let live = true, r; if (mobile) M.stop();                 // phones allow only one listener at a time
-    const go = async () => { if (!live) return; r = new SR(); r.lang = 'en-US'; r.continuous = false; r.interimResults = true; r.maxAlternatives = 5;
-      try { if (SR.available && await SR.available({ langs: ['en-US'], processLocally: true }) === 'available') { r.processLocally = true; if (window.SpeechRecognitionPhrase) r.phrases = [new SpeechRecognitionPhrase(word, 6)]; } } catch (e) {} if (!live) return;
-      r.onspeechstart = () => live && onSound && onSound();
-      r.onresult = e => { if (!live) return; let top = 0, txt = '', fin = false; for (let i = e.resultIndex; i < e.results.length; i++) { fin = fin || e.results[i].isFinal; for (let k = 0; k < e.results[i].length; k++) { const t = e.results[i][k].transcript, s = L.score(t, word); if (!txt) txt = clean(t); if (s > top) { top = s; txt = clean(t); } } } if (top === 2 || fin) cb({ level: top, text: txt }); };
-      r.onerror = e => { if (/not-allowed|service-not-allowed|language/.test(e.error)) { L.broken = e.error; live = false; cb({ level: -1, text: '' }); } }; r.onend = () => { if (live) setTimeout(go, 150); }; try { r.start(); } catch (e) {} };
-    go(); return () => { live = false; try { r && r.abort(); } catch (e) {} };
-  };
-
   /* ---------- one turn for him ----------
-     cb(kind, text): 'word' = it matched, 'close' = a close try, 'sound' = he made a sound (not checked, or no match), 'tap' = he tapped.
-     It can be called more than once; the game decides what to accept. Returns stop(). */
-  SA.turn = (word, cb) => {
-    let live = true, t, lastWord = -9999; const say = (k, x) => { if (!live) return; clearTimeout(t); if (k === 'word' || k === 'close') { lastWord = performance.now(); SA.count('heard', word); } else if (k === 'sound' && performance.now() - lastWord < 1200) return; cb(k, x || ''); };
-    const shapes = L.count(word), sr = L.on() && !(mobile && shapes); if (mobile && shapes && SA.set.micOK && !M.on) M.start();
-    const later = () => { clearTimeout(t); t = setTimeout(() => say('sound'), 2200); };
-    const off = M.listen(e => { if (e.tap) { if (e.type === 'sound') say('tap'); return; } if (e.type === 'sound' && !sr && !shapes) say('sound'); else if (e.type === 'end') { const m = shapes && L.match(word, M.last); if (m && m.ok) say('word'); else if (sr) later(); else if (shapes) say('sound'); } });
-    const stopSR = sr ? L.hear(word, r => { if (r.level > 0) say(r.level === 2 ? 'word' : 'close', r.text); else if (r.level === 0) say('sound', r.text); }, later) : () => {};
-    return () => { live = false; clearTimeout(t); off(); stopSR(); };
+     words: one word, or a list when more than one answer fits. cb(kind, word, other). strict = the word is needed even when "any sound" is on:
+     'word' = it matched, 'close' = a close try, 'sound' = a sound that was not the word, 'tap' = he tapped. Returns stop(). */
+  SA.turn = (words, cb, strict) => { const any = () => !strict && SA.set.goal === 1;
+    words = [].concat(words); let live = true; L.load(); const say = (k, w, o) => { if (!live) return; if (k === 'word' || k === 'close') SA.count('heard', w); cb(k, w || '', o || ''); };
+    const off = M.listen(async e => {
+      if (e.tap) { if (e.type === 'sound') say('tap'); return; } if (e.type === 'sound' && any()) return say('sound'); if (e.type !== 'end' || any()) return;
+      const mine = e.buf && words.map(w => [w, L.match(w, e.buf)]).filter(m => m[1] && m[1].ok).sort((a, b) => a[1].d - b[1].d)[0]; if (mine) return say('word', mine[0]);
+      const r = await L.ask(words, e.buf); if (r) say(r.kind, r.word, r.other); else say('sound');
+    }); return () => { live = false; off(); };
   };
-  /* switch shown in the voice games */
-  SA.checkPill = el => {
-    const b = document.createElement('button'); b.className = 'chk'; const show = () => { const on = L.on(); b.classList.toggle('on', on); b.textContent = !L.can ? 'No word check in this browser' : L.broken ? 'Word check is blocked here' : on ? 'Word check is on' : 'Turn on word check'; }; show(); el.prepend(b);
-    b.onclick = () => { if (!L.can || L.broken) return ask('Word check is not available here', 'Open the app in Chrome or Safari and allow the microphone. You can still teach the app how he says a word: hold the star right after he says it.', ['OK']); if (SA.set.check) { SA.set.check = false; SA.save(); return show(); } ask('Check his words?', 'The app will listen for the real word, not just any sound. To do that, some browsers send short bits of audio to Apple or Google to turn into text. The app itself keeps nothing. It works best with clear speech and will miss many early words, so "I heard you" never means he was wrong.', ['Turn it on', 'Not now'], () => { SA.set.check = true; SA.save(); show(); }); };
-    return b;
+  /* does this reply count, for the goal the grown-up chose? 1 any sound, 2 longer sound, 3 star only, 4 the word or a close try, 5 the word */
+  SA.counts = k => { const g = SA.set.goal; return k === 'tap' || k === 'star' || (k === 'word' && g !== 3) || (k === 'close' && g !== 3 && g !== 5) || (k === 'sound' && g === 1); };
+  /* switch shown in the word games: the word, or any sound */
+  SA.checkPill = (el, strict) => {
+    const b = document.createElement('button'); b.className = 'chk'; L.load();
+    const show = () => { const g = strict ? 4 : SA.set.goal, any = g === 1; b.classList.toggle('on', !any && L.state === 'ready'); b.textContent = any ? 'Any sound counts' : g === 3 ? 'The star decides' : L.state === 'ready' ? (g === 5 ? 'Listening for the exact word' : g === 2 ? 'Listening for a long sound' : 'Listening for the word') : L.state === 'fail' ? 'Word check can\'t run here' : 'Getting word check ready...'; b.setAttribute('aria-label', b.textContent + (strict ? '' : '. Tap to change.')); };
+    show(); el.prepend(b); const up = () => b.isConnected ? show() : removeEventListener('ears', up); addEventListener('ears', up);
+    if (!strict) b.onclick = () => { SA.set.goal = SA.set.goal === 1 ? 4 : 1; SA.save(); show(); }; return b;
   };
-  const ask = (h, p, btn, yes) => { SA.hush(); const d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = `<div role="dialog" aria-modal="true"><h2>${h}</h2><p>${p}</p><div class="chips">${btn.map((x, i) => `<button class="${i ? '' : 'on'}">${x}</button>`).join('')}</div></div>`; document.body.append(d); const B = d.querySelectorAll('button'); B[0].focus(); B.forEach((x, i) => x.onclick = () => { d.remove(); if (!i && yes) yes(); }); };
 })();

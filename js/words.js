@@ -15,7 +15,7 @@ SA.W = {
     { w: 'pop', lead: 'Bubbles go', pic: 'bubbles', act: 'pop' },
     { w: 'up', lead: 'Super Ace goes', pic: 'ace', act: 'up' },
     { w: 'more', lead: 'Cookie! I want', pic: 'cookie', act: 'more' },
-    { w: 'on', lead: 'Turn the light', pic: 'light', act: 'on' },
+    { w: 'light', lead: 'Turn on the', pic: 'light', act: 'on' },
     { w: 'ball', lead: 'Bounce the', pic: 'ball', act: 'bounce' },
     { w: 'woof', lead: 'The puppy says', pic: 'dog', act: 'wiggle' },
     { w: 'bye', lead: 'The bus is leaving. Say', pic: 'bus', act: 'drive' },
@@ -82,6 +82,65 @@ SA.W = {
       { ace: 'calm', t: 'New things can feel big. Ace takes a slow breath.', w: 'ahh' },
       { ace: 'listen', obj: 'pet:pup:sit', t: 'Bolt sits next to him. Bolt will help.', w: 'help' },
       { ace: 'cheer', obj: 'train', t: 'Here we go! The train says...', w: 'choo' },
-      { ace: 'cheer', obj: 'pet:pup:dance', t: 'Ace did a new thing!', w: 'yay' }] }
+      { ace: 'cheer', obj: 'pet:pup:dance', t: 'Ace did a new thing!', w: 'yay' }] }, { id: 'gray', name: 'The Gray Cloud', pic: 'light', c: '#28406b', pages: [
+      { ace: 'wave', t: 'It is a sunny day in Beat City.', w: 'hi' },
+      { ace: 'listen', obj: '☁️', t: 'Uh oh. A big gray cloud covers the sun.', w: 'uh oh' },
+      { ace: 'listen', obj: 'light', dark: 1, t: 'It is dark. The city needs a...', w: 'light' },
+      { ace: 'sing', obj: 'light', t: 'Hero words have power. Ace turns the light...', w: 'on' },
+      { ace: 'fly', obj: '☁️', t: 'Who can help Ace push the cloud?', pick: [['puppy', 'pet:pup:run', 'Bolt pushes with his nose!'], ['robot', 'bot', 'Boom Bot blows it away!']] },
+      { ace: 'cheer', obj: '☀️', t: 'Bye bye, cloud! Here comes the sun!', w: 'bye' }] },
+    { id: 'runaway', name: 'The Runaway Train', pic: 'train', c: '#b5482a', pages: [
+      { ace: 'wave', obj: 'train', t: 'The train goes down the track.', w: 'choo' },
+      { ace: 'listen', obj: 'train', t: 'It is going too fast! It cannot stop!', w: 'oh no' },
+      { ace: 'fly', t: 'Super Ace flies to help. Ready, set...', w: 'go' },
+      { ace: 'fly', obj: 'train', t: 'Ace holds up his hand. He says...', w: 'stop' },
+      { ace: 'cheer', obj: 'train', t: 'The train stopped! Everyone is safe.', w: 'yay' },
+      { ace: 'calm', obj: 'train', t: 'Now the train can go nice and slow.', w: 'slow' }] },
+    { id: 'bubble', name: 'Bubble Trouble', pic: 'bubbles', c: '#1f8f9c', pages: [
+      { ace: 'wave', obj: 'bot', t: 'Boom Bot made a bubble machine.', w: 'bubble' },
+      { ace: 'listen', obj: 'bubbles', t: 'More bubbles. And more. And more!', w: 'more' },
+      { ace: 'fly', obj: 'bubbles', t: 'There are bubbles all over the city!', w: 'oh no' },
+      { ace: 'sing', obj: 'bubbles', t: 'Ace knows what to do. The bubbles go...', w: 'pop' },
+      { ace: 'listen', obj: 'bot', t: 'How do we turn the machine off?', pick: [['button', '🔴', 'Beep! Ace pushed the button.'], ['help', '🆘', 'Boom Bot helps. Click! It is off.']] },
+      { ace: 'cheer', obj: 'bot', t: 'Good work, team! The bubbles are...', w: 'all done' }] },
+    { id: 'robot', name: 'The New Robot', pic: 'bot', c: '#4a6fc4', pages: [
+      { ace: 'wave', obj: '🤖', t: 'There is a new robot in Beat City. His name is Dot.', w: 'hi' },
+      { ace: 'listen', obj: '🤖', t: 'Dot does not say words. Dot says...', w: 'beep' },
+      { ace: 'listen', obj: '🤖', t: 'Ace listens. Ace waits. Dot points to the ball.', w: 'ball' },
+      { ace: 'cheer', obj: 'ball', t: 'Dot wants to play! They play all day.', w: 'play' },
+      { ace: 'sing', obj: '🤖', t: 'Beep means yes. Boop means no. Now everyone knows.', w: 'yes' },
+      { ace: 'cheer', obj: '🤖', t: 'Heroes listen in every way. Dot is a hero too.', w: 'yay' }] },
+    { id: 'moon', name: 'Moon Mission', pic: '🚀', c: '#7a3f8f', pages: [
+      { ace: 'wave', obj: '🚀', t: 'Super Ace has a rocket. Where will it go?', pick: [['moon', '🌙', 'To the moon!'], ['star', '⭐', 'To a big gold star!']] },
+      { ace: 'listen', obj: '🚀', t: 'Three, two, one...', w: 'go' },
+      { ace: 'fly', obj: '🚀', t: 'The rocket goes up, up...', w: 'up' },
+      { ace: 'calm', obj: '🌙', t: 'It is so quiet up here. Ace can float.', w: 'ahh' },
+      { ace: 'cheer', obj: 'pet:kitten:wave', t: 'Look! A space kitten! It says...', w: 'meow' },
+      { ace: 'calm', obj: 'pet:kitten:sleep', t: 'Time to go home. Night night, moon.', w: 'night night' }] },
+    { id: 'storm', name: 'The Big Storm', pic: '⛈️', c: '#2a6f86', pages: [
+      { ace: 'listen', obj: '⛈️', t: 'Rain falls on the city. The thunder goes...', w: 'boom' },
+      { ace: 'listen', obj: 'pet:bunny:sit', t: 'Bunny is scared. Bunny wants a...', w: 'hug' },
+      { ace: 'calm', obj: 'pet:bunny:hug', t: 'What will help Bunny feel safe?', pick: [['music', '🎵', 'Soft music. That is nice.'], ['light', 'light', 'A little light. That is nice.']] },
+      { ace: 'calm', t: 'Breathe in. Breathe out. The storm is far away.', w: 'ahh' },
+      { ace: 'cheer', obj: '🌈', t: 'The rain stopped. Look up!', w: 'up' },
+      { ace: 'cheer', obj: 'pet:bunny:dance', t: 'Bunny feels better. Let us go...', w: 'play' }] },
+    { id: 'grumble', name: 'Captain Grumble', pic: '😠', c: '#8a4a8f', pages: [
+      { ace: 'listen', obj: '😠', t: 'Captain Grumble took all the toys in Beat City!', w: 'oh no' },
+      { ace: 'fly', t: 'Super Ace goes to find him.', w: 'go' },
+      { ace: 'listen', obj: '😠', t: 'Captain Grumble has the ball, the car, and the drum. But he is...', w: 'mad' },
+      { ace: 'sing', obj: '😢', t: 'Nobody plays with me, he says. He is not mean. He is...', w: 'sad' },
+      { ace: 'wave', obj: 'ball', t: 'Ace has a hero idea. What can he say?', pick: [['play', '🧸', 'Come play with us!'], ['hug', '🤗', 'Captain Grumble gets a big hug.']] },
+      { ace: 'cheer', obj: '😀', t: 'He gives the toys back. Now Captain Grumble is...', w: 'happy' }] }
+  ],
+  /* Hero Missions. type: any, long, again, word, city, pick, two. Every level stays open; stars only show what he has played. */
+  levels: [
+    { name: 'Wake Up, City', type: 'any', pic: 'wave', c: '#2f9e6e', say: 'Every sound turns on a light!', tag: 'Any sound', turns: 6 },
+    { name: 'Rocket Fuel', type: 'long', pic: '🚀', c: '#d9603b', say: 'Make a long sound!', tag: 'A long sound', turns: [.6, 1, 1.5, 2] },
+    { name: 'Knock Knock', type: 'again', pic: '🚪', c: '#8a5a33', say: 'Make two sounds!', tag: 'Two and three sounds', turns: [[2, 'pet:pup:wave'], [2, 'pet:dino:wave'], [3, 'pet:kitten:wave'], [3, 'bot'], [3, 'pet:bunny:dance']] },
+    { name: 'Sound Safari', type: 'word', pic: 'duck', c: '#3d7a3a', say: 'Ready, set, go!', tag: 'Animal and hero sounds', turns: [['beep', 'bus', 'The bus says'], ['quack', 'duck', 'The duck says'], ['meow', 'pet:kitten:sit', 'Kitty on the beat goes'], ['woof', 'dog', 'The puppy says'], ['roar', 'pet:dino:sit', 'Dino on the beat goes'], ['choo', 'train', 'The train goes'], ['boom', 'bot', 'Boom Bot goes']] },
+    { name: 'Light Power', type: 'city', pic: 'light', c: '#c98a12', say: 'Turn on the light!', tag: 'One word: light', turns: 6 },
+    { name: 'Hero Words', type: 'word', pic: 'fly', c: '#1f8f9c', say: 'Hero words have power.', tag: 'First words', turns: [['go', 'car', 'Ready, set', 'drive'], ['up', 'ace', 'Super Ace goes', 'up'], ['pop', 'bubbles', 'Bubbles go', 'pop'], ['ball', 'ball', 'Bounce the', 'bounce'], ['open', 'box', 'Who is in the box?', 'open'], ['light', 'light', 'Turn on the', 'on'], ['cookie', 'cookie', 'Yum! A', 'bounce'], ['bye', 'bus', 'The bus is leaving. Say', 'drive']] },
+    { name: 'You Choose', type: 'pick', pic: 'listen', c: '#4a6fc4', say: 'Ready, set, go!', tag: 'Picking with a word', turns: [[['ball', 'ball'], ['car', 'car']], [['cookie', 'cookie'], ['apple', 'apple']], [['puppy', 'pet:pup:sit'], ['dino', 'pet:dino:sit']], [['train', 'train'], ['bubble', 'bubbles']], [['drum', 'drum'], ['light', 'light']], [['fish', 'fish'], ['duck', 'duck']]] },
+    { name: 'Two-Word Power', type: 'two', pic: 'cheer', c: '#8a4a8f', say: 'Hero words have power.', tag: 'Two words together', turns: [['go', 'car', 'car', 'drive'], ['more', 'cookie', 'cookie', 'more'], ['light', 'on', 'light', 'on'], ['pop', 'bubble', 'bubbles', 'pop'], ['bye', 'bus', 'bus', 'drive'], ['open', 'box', 'box', 'open'], ['hi', 'dino', 'pet:dino:wave', 'wiggle'], ['help', 'ace', 'fly', 'up']] }
   ]
 };

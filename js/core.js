@@ -10,10 +10,11 @@
 
   /* ---------- saved data ---------- */
   const KEY = 'superAce.v1';
-  const defaults = { vol: .7, calm: false, wait: 7, goal: 1, sens: 3, rate: .8, voice: '', micOK: false };
+  const defaults = { vol: .7, calm: false, wait: 7, goal: 4, sens: 3, rate: .8, voice: '', micOK: false };
   let data = { set: {}, log: {} };
   try { data = Object.assign(data, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   data.set = Object.assign({}, defaults, data.set);
+  if (!data.set.v2) { data.set.v2 = 1; if (data.set.goal === 1) data.set.goal = 4; }          // word games now listen for the word itself
   SA.set = data.set; SA.log = data.log;
   SA.save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   SA.dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -142,7 +143,7 @@
     emit({ type: 'level', level: M.level, dur: M.active ? performance.now() - start : 0 });
   }
   function begin() { M.active = true; start = performance.now(); SA.count('sounds'); emit({ type: 'sound' }); }
-  function end() { const d = performance.now() - start; if (performance.now() >= muteTo) { M.last = M.grab(Math.min(3, d / 1000 + .5)); M.lastAt = performance.now(); } M.active = false; hot = 0; emit({ type: 'end', dur: performance.now() - start }); }
+  function end() { let b = null; const d = performance.now() - start; if (performance.now() >= muteTo) { b = M.last = M.grab(Math.min(3, d / 1000 + .6)); M.lastAt = performance.now(); } M.active = false; hot = 0; emit({ type: 'end', dur: d, buf: b }); }
   /* the Power Button gives the same result as a sound, so play never depends on speech */
   let tapT; M.press = d => { if (d === tapped) return; tapped = d; clearInterval(tapT); if (d) { start = performance.now(); emit({ type: 'sound', tap: true }); tapT = setInterval(() => { M.level += (.8 - M.level) * .2; emit({ type: 'level', level: M.level, tap: true, dur: performance.now() - start }); }, 40); } else { emit({ type: 'end', tap: true, dur: performance.now() - start }); tapT = setInterval(() => { M.level *= .85; emit({ type: 'level', level: M.level, tap: true }); if (M.level < .02) { M.level = 0; clearInterval(tapT); } }, 40); } };
 

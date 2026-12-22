@@ -34,17 +34,27 @@
     const b = SA.voiceBar(el, 'Hold to fly'); return () => { off(); stop(); b(); };
   } };
 
-  SA.screens.city = { name: 'Light the City', back: 'power', say: 'Every sound turns on a light!', open(el) {
-    const N = 12, H = [46, 70, 55, 82, 62, 90, 58, 76, 50, 86, 64, 72], C = ['#f7c04a', '#5fd3c4', '#ff8a65', '#8fd16f', '#7fb4ff', '#ffb0c8'];
-    el.innerHTML = `<div class="stage city"><div class="moon"></div><div class="blds">${H.map((h, i) => `<i style="height:${h}%;--c:${C[i % 6]}">${'<b></b>'.repeat(Math.floor(h / 11) * 2)}</i>`).join('')}</div><div class="cityace">${SA.ace('sing')}</div></div>`;
-    const bl = $$('.blds i', el), order = bl.map((_, i) => i).sort(() => Math.random() - .5); let n = 0, busy = false;
-    const off = M.listen(async e => {
-      if (e.type === 'level') { $('.cityace .ace', el).style.transform = `scale(${1 + e.level * .12})`; return; }
-      if (e.type !== 'sound' || busy) return;
-      bl[order[n]].classList.add('lit'); S.bell(0, 60 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][n], .2); n++;
-      if (n === N) { busy = true; $('.cityace', el).innerHTML = SA.ace('cheer'); S.yay(); M.mute(1.5); await wait(900); await SA.say('You lit up the whole city!'); await wait(2500); if (!el.isConnected) return; bl.forEach(b => b.classList.remove('lit')); $('.cityace', el).innerHTML = SA.ace('sing'); n = 0; busy = false; }
-    });
-    const b = SA.voiceBar(el, 'Light!'); return () => { off(); b(); };
+  /* the sleeping city. any = every sound turns on a light; otherwise only the word "light" (or a close try) does */
+  SA.city = (el, { any, n: N = 12, done }) => {
+    const H = [46, 70, 55, 82, 62, 90, 58, 76, 50, 86, 64, 72].slice(0, N), C = ['#f7c04a', '#5fd3c4', '#ff8a65', '#8fd16f', '#7fb4ff', '#ffb0c8'];
+    el.innerHTML = `<div class="stage city"><div class="moon"></div><p class="heard" role="status"></p><div class="blds">${H.map((h, i) => `<i style="height:${h}%;--c:${C[i % 6]}">${'<b></b>'.repeat(Math.floor(h / 11) * 2)}</i>`).join('')}</div><div class="cityace">${SA.ace('sing')}</div></div>`;
+    const bl = $$('.blds i', el), order = bl.map((_, i) => i).sort(() => Math.random() - .5), cap = t => { $('.heard', el).textContent = t; }; let n = 0, busy = false, miss = 0, stop = () => {}, idle;
+    const lit = async m => {
+      if (busy) return; miss = 0; cap(m || ''); bl[order[n]].classList.add('lit'); S.bell(0, 60 + [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][n], .2); n++; nudge();
+      if (n === N) { busy = true; clearTimeout(idle); $('.cityace', el).innerHTML = SA.ace('cheer'); S.yay(); M.mute(1.5); await wait(900); await SA.say('You lit up the whole city!'); if (!el.isConnected) return; if (done) return done(); await wait(2500); if (!el.isConnected) return; bl.forEach(b => b.classList.remove('lit')); $('.cityace', el).innerHTML = SA.ace('sing'); n = 0; busy = false; cap(''); nudge(); }
+    };
+    /* quiet for a while: Ace says the word once more. He never turns the light on for a wrong word. */
+    const nudge = () => { clearTimeout(idle); if (!any) idle = setTimeout(async () => { if (!el.isConnected || busy) return; if (!M.active && !SA.ear.busy) await SA.say('light!'); nudge(); }, SA.set.wait * 1600); };
+    const lev = M.listen(e => { if (e.type === 'level') { const a = $('.cityace .ace', el); if (a) a.style.transform = `scale(${1 + e.level * .12})`; } else if (e.type === 'sound' && (any || e.tap)) lit(); });
+    if (!any) stop = SA.turn('light', (k, w, o) => { if (busy || k === 'tap') return; if (k !== 'sound') return lit(k === 'word' ? 'You said light!' : 'So close! Great try!'); cap(o ? `I heard "${o}". Say light!` : 'I heard you! Say light!'); S.bell(0, 72, .08); nudge(); if (++miss % 2 === 0) SA.say('light!'); }, true);
+    bl.forEach(b => b.onclick = () => lit()); nudge(); return { lit, stop() { clearTimeout(idle); lev(); stop(); } };
+  };
+  SA.screens.city = { name: 'Light the City', back: 'power', open(el) {
+    let c, b; const start = first => {
+      if (c) { c.stop(); b(); } const any = !!SA.set.cityAny; c = SA.city(el, { any }); const st = $('.stage', el);
+      st.insertAdjacentHTML('afterbegin', `<div class="chips sm lvl"><button class="${any ? '' : 'on'}">Say "light"</button><button class="${any ? 'on' : ''}">Any sound</button></div>`); $$('.lvl button', el).forEach((x, i) => x.onclick = () => { SA.set.cityAny = !!i; SA.save(); SA.hush(); start(); });
+      if (!any) { SA.checkPill($('.lvl', el), true); } b = SA.voiceBar(el, 'Light!'); SA.onStar = any ? null : () => { c.lit('You said light!'); return 'light'; }; SA.say(any ? 'Every sound turns on a light!' : 'Turn on the light!');
+    }; start(); return () => { c.stop(); b(); SA.onStar = null; };
   } };
 
   SA.screens.echo = { name: 'Echo Bot', back: 'power', say: 'Say something! Boom Bot says it back.', open(el) {
@@ -57,38 +67,46 @@
     const b = SA.voiceBar(el, 'Boop'); return () => { off(); b(); last = null; };
   } };
 
+  /* ---------- shared by Say and Go and Hero Missions ---------- */
+  SA.scene = (sc, it) => { const k = it.act === 'pop' ? 6 : 1; sc.className = 'scene a-' + it.act; sc.innerHTML = Array.from({ length: k }, (_, n) => `<span class="it" style="--n:${n};--x:${[8, 38, 66, 20, 52, 74][n]}%;--y:${[10, 2, 14, 52, 46, 56][n]}%">${SA.pic(it.pic)}</span>`).join(''); };
+  const FX = { drive: t => S.whoosh(t), up: t => S.whoosh(t), pop: t => { for (let k = 0; k < 6; k++) S.pop(t + k * .14, k); }, on: t => S.bell(t, 72), more: t => S.pluck(t, 67), bounce: t => [0, .4, .75, 1.05].forEach((d, k) => S.kick(t + d, .5 - k * .1)), wiggle: t => { S.vox(t, 62, .4, .12, 'o'); S.vox(t + .25, 62, .4, .12, 'o'); }, open: t => { S.pop(t, 4); S.bell(t + .3, 79, .15); }, boom: t => { S.kick(t, .8); S.sub(t, 33, .6, 1.2); } };
+  SA.act = (sc, it, n = 0) => { sc.classList.add('act'); FX[it.act](S.now() + .05); if (it.act === 'open') sc.insertAdjacentHTML('beforeend', `<span class="it peek">${SA.petPic(SA.rand(['dino', 'pup', 'kitten', 'bunny']), 'wave')}</span>`); if (it.act === 'more') sc.insertAdjacentHTML('beforeend', `<span class="it" style="--n:${n + 1}">${SA.pic(it.pic)}</span>`); };
+  SA.cueHTML = `<div class="cue">${SA.ace('listen')}<button class="word"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="arc" cx="50" cy="50" r="46" pathLength="100"/></svg><b></b></button></div><p class="heard" role="status"></p>`;
+  /* Wait for him. Only the word (or what the grown-up chose to count) makes the thing happen.
+     Another word or sound: "I heard you", Ace says the word again, and he gets a fresh turn, three turns in all.
+     t: { words, model, say, wd, cap, ok, half(word) }. Resolves { how, word }; t.got lets a tap or the star answer. */
+  SA.tryWord = async t => {
+    const { wd } = t, arc = $('.arc', wd); let half;
+    for (let n = 0; n < 3; n++) {
+      wd.classList.remove('near'); wd.classList.add('live'); arc.style.transition = 'none'; arc.style.strokeDashoffset = 100; arc.getBoundingClientRect(); arc.style.transition = `stroke-dashoffset ${SA.set.wait}s linear`; arc.style.strokeDashoffset = 0; let done, long;
+      const r = await new Promise(res => {
+        done = res; t.got = (how, word) => res({ how, word: word || '' }); const stop = SA.turn(t.words, (k, w, o) => { if (k === 'tap') SA.count('taps', t.words[0]); if (t.half && k !== 'sound' && k !== 'tap' && w !== t.words[0] && SA.counts(k)) return res({ half: w }); if (SA.counts(k)) return res({ how: k, word: w }); res({ again: 1, other: o, close: k === 'close' }); });
+        const off = M.listen(e => { if (!e.tap && SA.set.goal === 2 && e.type === 'level' && e.dur > 500) res({ how: 'sound', word: '' }); }); long = () => { stop(); off(); t.got = null; };
+        (async () => { await wait(SA.set.wait * 1000); for (let i = 0; i < 30 && (M.active || SA.ear.busy); i++) await wait(150); res({ how: 'time', word: '' }); })();
+      }); long(); if (!t.ok()) return null; wd.classList.remove('live'); if (r.how) return half && r.how === 'time' ? { how: 'half', word: half } : r;
+      if (r.half) { if (half) return { how: 'half', word: r.half }; half = r.half; t.half(half); await wait(500); } else { wd.classList.add('near'); S.bell(0, 72, .1); t.cap(r.other ? `I heard "${r.other}". Say ${t.model}!` : r.close ? `Almost! Say ${t.model}!` : `I heard you! Say ${t.model}!`); await wait(350); }
+      if (!t.ok()) return null; if (n < 2) { await SA.say((t.say || t.model) + '!'); if (!t.ok()) return null; }
+    } return half ? { how: 'half', word: half } : { how: 'time', word: '' };
+  };
+  /* gold and sparkles only when the word was really heard; Ace helping looks and sounds different */
+  SA.reply = (wd, r, w, cap, pose) => { const said = r.how === 'word' || r.how === 'star'; wd.classList.remove('live', 'near'); if (said || r.how === 'close' || r.how === 'half') { wd.classList.add('yes'); S.yay(); pose('cheer'); SA.sparkleOn(wd, 22); cap(said ? `You said ${w}!` : r.how === 'half' ? `You said ${r.word}!` : 'So close! Great try!'); } else { pose(r.how === 'time' ? 'wave' : 'sing'); cap(r.how === 'sound' ? 'I heard you!' : r.how === 'time' ? `Ace says ${w}. We'll try again!` : ''); } return r.how !== 'time'; };
+
   /* ---------- Say and Go: "Ready, set..." then a real pause that waits for him ---------- */
   SA.screens.saygo = { name: 'Say and Go', open(el) {
-    const L = SA.W.go; let i = 0, token = 0, got, open = false, stopTurn = () => {};
-    el.innerHTML = `<div class="stage say"><div class="scene"></div><div class="cue">${SA.ace('listen')}<button class="word"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="arc" cx="50" cy="50" r="46" pathLength="100"/></svg><b></b></button></div><p class="heard" role="status"></p><div class="nav"><button class="prev" aria-label="Last word">${SA.ic('prev')}</button><button class="again" aria-label="Do it again">${SA.ic('again')}</button><button class="next" aria-label="Next word">${SA.ic('next')}</button></div></div>`;
-    const hd = $('.heard', el), cap = t => { hd.textContent = t; }; SA.checkPill($('.stage', el));
-    const sc = $('.scene', el), wd = $('.word', el), arc = $('.arc', el), aceBox = $('.cue .ace', el);
-    const pose = p => aceBox.src = `assets/ace/${p}.webp`;
-    const paint = it => { const k = it.act === 'pop' ? 6 : 1; sc.className = 'scene a-' + it.act; sc.innerHTML = Array.from({ length: k }, (_, n) => `<span class="it" style="--n:${n};--x:${[8, 38, 66, 20, 52, 74][n]}%;--y:${[10, 2, 14, 52, 46, 56][n]}%">${SA.pic(it.pic)}</span>`).join(''); };
+    const L = SA.W.go; let i = 0, token = 0, t = null;
+    el.innerHTML = `<div class="stage say"><div class="scene"></div>${SA.cueHTML}<div class="nav"><button class="prev" aria-label="Last word">${SA.ic('prev')}</button><button class="again" aria-label="Do it again">${SA.ic('again')}</button><button class="next" aria-label="Next word">${SA.ic('next')}</button></div></div>`;
+    const cap = x => { $('.heard', el).textContent = x; }; SA.checkPill($('.stage', el)); const sc = $('.scene', el), wd = $('.word', el), pose = p => $('.cue .ace', el).src = `assets/ace/${p}.webp`;
     async function trial(n = 0) {
-      const my = ++token, it = L[i], ok = () => my === token && el.isConnected; open = false; stopTurn(); cap('');
-      wd.classList.remove('live', 'yes', 'near'); $('b', wd).textContent = it.w; pose('wave'); if (n === 0 || it.act !== 'more') paint(it); if (it.act === 'open') sc.classList.remove('act');
-      await wait(350); if (!ok()) return; await SA.say(it.lead + '...'); if (!ok()) return;
-      /* expectant pause: nobody talks, nothing nags, the ring shows how long Ace will wait */
-      pose('listen'); wd.classList.add('live'); arc.style.transition = 'none'; arc.style.strokeDashoffset = 100; arc.getBoundingClientRect(); arc.style.transition = `stroke-dashoffset ${SA.set.wait}s linear`; arc.style.strokeDashoffset = 0; open = true;
-      const G = SA.set.goal; stopTurn = SA.turn(it.w, (k, x) => { if (!open) return; if (k === 'tap' || (k === 'word' && G !== 3) || (k === 'close' && (G === 1 || G === 2 || G === 4))) return got(k); cap(x ? `I heard "${x}"` : 'I heard you!'); if (k === 'sound' && G === 1) got('sound'); else { wd.classList.add('near'); S.bell(0, 72, .1); } });
-      const how = await Promise.race([new Promise(r => got = r), wait(SA.set.wait * 1000).then(() => 'time')]); if (!ok()) return; open = false; stopTurn();
-      /* gold and sparkles only when the word was really heard; a sound gets a warm, different reply */
-      const said = how === 'word' || how === 'star'; wd.classList.remove('live', 'near');
-      if (said || how === 'close') { wd.classList.add('yes'); S.yay(); pose('cheer'); SA.sparkleOn(wd, 22); cap(said ? `You said ${it.w}!` : 'So close! Great try!'); } else { pose('sing'); if (how !== 'time') { wd.classList.add('near'); S.bell(0, 74, .14); } if (how === 'time' || how === 'tap') cap(''); }
-      sc.classList.add('act'); fx(it); SA.say(it.w + '!');
-      if (it.act === 'open') sc.insertAdjacentHTML('beforeend', `<span class="it peek">${SA.petPic(SA.rand(['dino', 'pup', 'kitten', 'bunny']), 'wave')}</span>`);
-      if (it.act === 'more') sc.insertAdjacentHTML('beforeend', `<span class="it" style="--n:${n + 1}">${SA.pic(it.pic)}</span>`);
-      await wait(3600); if (!ok()) return; sc.classList.remove('act');
-      if (n < 4) trial(n + 1); else { i = (i + 1) % L.length; trial(); }
+      const my = ++token, it = L[i], ok = () => my === token && el.isConnected; t = null; cap('');
+      wd.classList.remove('live', 'yes', 'near'); $('b', wd).textContent = it.w; pose('wave'); if (n === 0 || it.act !== 'more') SA.scene(sc, it); sc.classList.remove('act', 'helped');
+      await wait(350); if (!ok()) return; await SA.say(it.lead + '...'); if (!ok()) return; pose('listen');
+      t = { words: [it.w], model: it.w, wd, cap, ok }; const r = await SA.tryWord(t); if (!r || !ok()) return; t = null;
+      sc.classList.toggle('helped', !SA.reply(wd, r, it.w, cap, pose)); SA.act(sc, it, n); SA.say(it.w + '!');
+      await wait(3600); if (!ok()) return; sc.classList.remove('act'); if (n < 4) trial(n + 1); else { i = (i + 1) % L.length; trial(); }
     }
-    const fx = it => { const t = S.now() + .05; ({ drive: () => S.whoosh(t), up: () => S.whoosh(t), pop: () => { for (let k = 0; k < 6; k++) S.pop(t + k * .14, k); }, on: () => S.bell(t, 72), more: () => S.pluck(t, 67), bounce: () => [0, .4, .75, 1.05].forEach((d, k) => S.kick(t + d, .5 - k * .1)), wiggle: () => { S.vox(t, 62, .4, .12, 'o'); S.vox(t + .25, 62, .4, .12, 'o'); }, open: () => { S.pop(t, 4); S.bell(t + .3, 79, .15); }, boom: () => { S.kick(t, .8); S.sub(t, 33, .6, 1.2); } })[it.act](); };
-    const win = how => { if (open) { SA.count('taps', L[i].w); got(how); } };
-    wd.onclick = () => open ? win('tap') : SA.say(L[i].w);
-    const off = M.listen(e => { if (open && !e.tap && SA.set.goal === 2 && e.type === 'level' && e.dur > 500) { cap('I heard you!'); got('sound'); } });
-    SA.onStar = w => { if (open) got('star'); return L[i].w; };
-    $('.next', el).onclick = () => { SA.hush(); i = (i + 1) % L.length; trial(); }; $('.prev', el).onclick = () => { SA.hush(); i = (i + L.length - 1) % L.length; trial(); }; $('.again', el).onclick = () => { SA.hush(); trial(); };
-    const b = SA.voiceBar(el, 'Tap'); trial(); return () => { token++; off(); stopTurn(); b(); SA.onStar = null; };
+    const open = () => t && t.got; wd.onclick = () => { if (open()) { SA.count('taps', L[i].w); t.got('tap'); } else SA.say(L[i].w); }; SA.onStar = () => { if (open()) t.got('star'); return L[i].w; };
+    const go = d => { SA.hush(); i = (i + d + L.length) % L.length; trial(); }; $('.next', el).onclick = () => go(1); $('.prev', el).onclick = () => go(-1); $('.again', el).onclick = () => go(0);
+    const b = SA.voiceBar(el, 'Tap'); trial(); return () => { token++; if (open()) t.got('time'); b(); SA.onStar = null; };
   } };
 
   /* ---------- Beat and Say: sing a two-beat word while tapping two tuned drums ---------- */
@@ -106,7 +124,7 @@
       show(0); await wait(500); for (let r = 0; r < 2; r++) { if (!ok()) return; await model(); await wait(500); }
       if (!ok()) return; show(1); for (let r = 0; r < 3; r++) { if (!ok()) return; await model(); await wait(450); }
       if (!ok()) return; show(2); hit = [0, 0]; dr[0].classList.add('inv'); $('.bspic', el).classList.add('live');
-      stopTurn = SA.turn(word(), (k, x) => { if (step !== 2) return; if (k !== 'sound') return cheer(k === 'word' ? `You said ${word()}!` : k === 'close' ? 'So close! Great try!' : ''); hd.textContent = x ? `I heard "${x}"` : 'I heard you!'; if (SA.ear.on()) S.bell(0, 72, .1); else cheer('I heard you!'); });
+      let miss = 0; stopTurn = SA.turn(word(), (k, w, o) => { if (step !== 2) return; if (SA.counts(k)) return cheer(k === 'word' ? `You said ${word()}!` : k === 'close' ? 'So close! Great try!' : k === 'sound' ? 'I heard you!' : ''); hd.textContent = o ? `I heard "${o}". Say ${word()}!` : `I heard you! Say ${word()}!`; S.bell(0, 72, .1); if (++miss < 3) model(); else cheer("We'll try that one again!"); });
     }
     const hd = $('.heard', el); SA.checkPill($('.stage', el));
     const cheer = m => { stopTurn(); hd.textContent = m || ''; if (/^You|^So/.test(m)) S.yay(); $('.bspic', el).classList.remove('live'); dr.forEach(d => d.classList.remove('inv')); SA.sparkleOn($('.bspic', el)); S.at(S.now() + .7, async () => { if (!el.isConnected) return; const my = token; await SA.say(word() + '!'); await wait(1800); if (my !== token) return; i = (i + 1) % L.length; run(); }); show(0); };
