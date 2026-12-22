@@ -88,14 +88,13 @@
   /* ---------- Stories ---------- */
   SA.screens.stories = { name: 'Stories', open(el) { SA.menu(el, SA.W.stories.map((s, i) => ({ go: 'story:' + i, name: s.name, pic: SA.pic(s.pic), c: s.c }))); } };
   SA.screens.story = { name: 'Story', back: 'stories', open(el, n) {
-    const st = SA.W.stories[n]; let p = 0, tk = 0;
+    const st = SA.W.stories[n]; let p = 0, tk = 0, stopTurn = () => {};
     el.innerHTML = `<div class="stage story"><div class="art"></div><div class="txt"><p></p><div class="nav"><button class="prev" aria-label="Page back">${SA.ic('prev')}</button><button class="sayw"></button><button class="next" aria-label="Next page">${SA.ic('next')}</button></div></div></div>`;
     const art = $('.art', el), w = $('.sayw', el), nx = $('.next', el);
-    async function page() { const my = ++tk, g = st.pages[p]; art.innerHTML = SA.ace(g.ace) + (g.obj ? SA.pic(g.obj) : ''); $('.txt p', el).textContent = g.t; w.textContent = g.w; w.classList.remove('live'); $('.prev', el).style.visibility = p ? '' : 'hidden'; nx.innerHTML = SA.ic(p === st.pages.length - 1 ? 'again' : 'next'); nx.setAttribute('aria-label', p === st.pages.length - 1 ? 'Read it again' : 'Next page'); await wait(400); if (my !== tk) return; if (await SA.say(g.t) && my === tk) w.classList.add('live'); }
-    const good = () => { art.classList.remove('hop'); art.getBoundingClientRect(); art.classList.add('hop'); S.bell(0, 76, .16); SA.sparkleOn(w, 10); };
-    w.onclick = () => { SA.say(st.pages[p].w); SA.count('taps', st.pages[p].w); w.classList.remove('live'); good(); };
-    const off = M.listen(e => { if (e.type === 'sound' && w.classList.contains('live')) { w.classList.remove('live'); good(); setTimeout(() => el.isConnected && SA.say(st.pages[p].w + '!'), 500); } });
+    async function page() { stopTurn(); const my = ++tk, g = st.pages[p]; art.innerHTML = SA.ace(g.ace) + (g.obj ? SA.pic(g.obj) : ''); $('.txt p', el).textContent = g.t; w.textContent = g.w; w.classList.remove('live'); $('.prev', el).style.visibility = p ? '' : 'hidden'; nx.innerHTML = SA.ic(p === st.pages.length - 1 ? 'again' : 'next'); nx.setAttribute('aria-label', p === st.pages.length - 1 ? 'Read it again' : 'Next page'); await wait(400); if (my !== tk) return; if (await SA.say(g.t) && my === tk) { w.classList.add('live'); stopTurn = SA.turn(g.w, k => { if (k === 'tap') return; stopTurn(); w.classList.remove('live'); good(k !== 'sound'); setTimeout(() => { if (el.isConnected && my === tk) SA.say(g.w + '!'); }, 600); }); } }
+    const good = big => { if (big) S.yay(); art.classList.remove('hop'); art.getBoundingClientRect(); art.classList.add('hop'); S.bell(0, 76, .16); SA.sparkleOn(w, 10); };
+    w.onclick = () => { SA.say(st.pages[p].w); SA.count('taps', st.pages[p].w); stopTurn(); w.classList.remove('live'); good(); };
     nx.onclick = () => { p = (p + 1) % st.pages.length; page(); }; $('.prev', el).onclick = () => { p = Math.max(0, p - 1); page(); }; SA.onStar = () => st.pages[p].w;
-    if (SA.set.micOK) M.start(); page(); return () => { tk++; off(); SA.onStar = null; };
+    if (SA.set.micOK) M.start(); page(); return () => { tk++; stopTurn(); SA.onStar = null; };
   } };
 })();

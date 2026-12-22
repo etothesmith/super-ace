@@ -21,11 +21,11 @@
   document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) { SA.go(b.dataset.go); SA.snd.pop(0, 1); } });
   /* star: hold for most of a second, so little hands don't set it off by accident */
   const sb = $('#starb'); let st; sb.innerHTML = SA.ic('star');
-  const dn = e => { e.preventDefault(); if (st) return; sb.classList.add('hold'); st = setTimeout(() => { sb.classList.remove('hold'); SA.count('stars', SA.onStar ? SA.onStar() : 'new sound'); SA.sparkleOn(sb); SA.snd.yay(); }, 700); }, up = () => { clearTimeout(st); st = 0; sb.classList.remove('hold'); };
+  const dn = e => { e.preventDefault(); if (st) return; sb.classList.add('hold'); st = setTimeout(() => { sb.classList.remove('hold'); const w = SA.onStar ? SA.onStar() : 'new sound', m = SA.mic; SA.count('stars', w); if (SA.onStar && m.last && performance.now() - m.lastAt < 9000) { SA.ear.teach(w, m.last); m.last = null; } SA.sparkleOn(sb); SA.snd.yay(); }, 700); }, up = () => { clearTimeout(st); st = 0; sb.classList.remove('hold'); };
   sb.onpointerdown = dn; sb.onpointerup = sb.onpointerleave = sb.onpointercancel = up; sb.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) dn(e); }; sb.onkeyup = up;
   document.addEventListener('visibilitychange', () => { if (document.hidden) { SA.mic.stop(); SA.hush(); if (cur && cur !== 'home' && cur !== 'grown') SA.go('home'); } });
   document.addEventListener('contextmenu', e => { if (!e.target.closest('textarea,input,a')) e.preventDefault(); });
-  document.body.classList.toggle('calm', SA.set.calm); SA.loadMedia();
+  document.body.classList.toggle('calm', SA.set.calm); SA.loadMedia(); SA.loadPack();
   $('#start').onclick = () => { SA.unlock(); $('#splash').remove(); SA.go('home'); SA.snd.yay(); SA.say('Hi! I am Super Ace!'); };
   if ('serviceWorker' in navigator && /(^|\.)github\.io$|^localhost$/.test(location.hostname)) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();

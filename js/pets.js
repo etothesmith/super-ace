@@ -14,7 +14,7 @@
     const mine = SA.set.pets || (SA.set.pets = {}); el.innerHTML = `<div class="menu">${Object.entries(P).map(([k, p]) => `<button class="tile" data-go="pet:${Object.keys(P).indexOf(k)}" style="--c:${p.c}">${SA.petPic(k, 'wave')}<b>${esc((mine[k] || {}).name || p.name)}</b></button>`).join('')}</div>`;
   } };
   SA.screens.pet = { name: 'Hero Pet', back: 'pets', open(el, n) {
-    const k = Object.keys(P)[n], p = P[k], all = SA.set.pets || (SA.set.pets = {}); let d = all[k], want = 0, open = false, tk = 0, got;
+    const k = Object.keys(P)[n], p = P[k], all = SA.set.pets || (SA.set.pets = {}); let d = all[k], want = 0, open = false, tk = 0, got, stopTurn = () => {};
     if (!d) { /* first visit: pick a name */
       el.innerHTML = `<div class="stage mid namer">${SA.petPic(k, 'wave')}<h2>Pick a name</h2><div class="chips">${p.names.map(x => `<button data-nm="${x}">${x}</button>`).join('')}</div></div>`; p.cry(); setTimeout(() => el.isConnected && SA.say('Pick a name!'), 800);
       $$('[data-nm]', el).forEach(b => b.onclick = async () => { all[k] = { name: b.dataset.nm, hearts: 0 }; SA.save(); S.yay(); await SA.say('Hi, ' + b.dataset.nm + '!'); if (el.isConnected) SA.go('pet:' + n); }); return;
@@ -23,11 +23,11 @@
     el.innerHTML = `<div class="stage petst"><div class="yard"><div class="deco"></div><div class="bub2"></div><button class="petb" aria-label="${esc(d.name)}"></button><div class="hearts" aria-label="Hearts"></div></div><div class="acts">${DO.map((a, i) => `<button data-a="${i}">${a[2] === 'ball' ? SA.obj('ball') : `<span class="emo">${a[2]}</span>`}<b>${a[0]}</b></button>`).join('')}</div></div>`; $('#title').textContent = d.name;
     const pb = $('.petb', el), bub = $('.bub2', el), btn = $$('.acts button', el); const pose = (x, mv = '') => { pb.innerHTML = SA.petPic(k, x); pb.className = 'petb ' + mv; };
     const hearts = () => { $('.hearts', el).textContent = '💚 ' + d.hearts; $('.deco', el).innerHTML = DEC.slice(0, Math.floor(d.hearts / 6)).map(SA.obj).join(''); };
-    async function act(i, how) { const my = ++tk; open = false; bub.classList.remove('show'); btn.forEach((b, x) => b.classList.toggle('want', false) || b.classList.toggle('on', x === i)); const a = DO[i]; if (how) { d.hearts++; SA.save(); hearts(); SA.sparkleOn(pb, 10); } SA.say(a[0] + '!'); pose(a[1], a[3]); a[4](); await wait(3400); if (my !== tk) return; btn[i].classList.remove('on'); pose('sit'); idle(my); }
+    async function act(i, how) { const my = ++tk; open = false; stopTurn(); bub.classList.remove('show'); btn.forEach((b, x) => b.classList.toggle('want', false) || b.classList.toggle('on', x === i)); const a = DO[i]; if (how) { d.hearts++; SA.save(); hearts(); SA.sparkleOn(pb, 10); } SA.say(a[0] + '!'); pose(a[1], a[3]); a[4](); await wait(3400); if (my !== tk) return; btn[i].classList.remove('on'); pose('sit'); idle(my); }
     /* the pet shows what it wants, then waits: his sound or his tap makes it happen */
-    async function idle(my) { await wait(1800); if (my !== tk || !el.isConnected) return; want = Math.floor(Math.random() * DO.length); const a = DO[want]; bub.innerHTML = a[2] === 'ball' ? SA.obj('ball') : `<span class="emo">${a[2]}</span>`; bub.classList.add('show'); btn[want].classList.add('want'); await SA.say(d.name + ' wants...'); if (my !== tk) return; open = true; const r = await Promise.race([new Promise(q => got = q), wait(SA.set.wait * 1700)]); if (my !== tk) return; act(want, r); }
+    async function idle(my) { await wait(1800); if (my !== tk || !el.isConnected) return; want = Math.floor(Math.random() * DO.length); const a = DO[want]; bub.innerHTML = a[2] === 'ball' ? SA.obj('ball') : `<span class="emo">${a[2]}</span>`; bub.classList.add('show'); btn[want].classList.add('want'); await SA.say(d.name + ' wants...'); if (my !== tk) return; open = true; stopTurn(); stopTurn = SA.turn(a[0], k => got(k)); const r = await Promise.race([new Promise(q => got = q), wait(SA.set.wait * 1700)]); if (my !== tk) return; act(want, r); }
     btn.forEach((b, i) => b.onclick = () => { SA.count('taps', DO[i][0]); act(i, true); }); pb.onclick = () => { p.cry(); pb.classList.remove('leap'); pb.getBoundingClientRect(); pb.classList.add('leap'); };
-    const off = M.listen(e => { if (e.type !== 'sound') return; if (open) got(true); else { pb.classList.remove('leap'); pb.getBoundingClientRect(); pb.classList.add('leap'); S.bell(0, 76, .1); } });
-    SA.onStar = () => DO[want][0]; hearts(); pose('wave'); p.cry(); const v = SA.voiceBar(el, 'Tap'); idle(tk); return () => { tk++; off(); v(); SA.onStar = null; };
+    const off = M.listen(e => { if (e.type !== 'sound') return; { pb.classList.remove('leap'); pb.getBoundingClientRect(); pb.classList.add('leap'); S.bell(0, 76, .1); } });
+    SA.onStar = () => DO[want][0]; hearts(); pose('wave'); p.cry(); const v = SA.voiceBar(el, 'Tap'); idle(tk); return () => { tk++; off(); stopTurn(); v(); SA.onStar = null; };
   } };
 })();

@@ -18,7 +18,7 @@
   SA.save = () => { try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} };
   SA.dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   SA.today = () => data.log[SA.dayKey()] || (data.log[SA.dayKey()] = { sounds: 0, stars: {}, taps: {} });
-  SA.count = (kind, word) => { const t = SA.today(); if (kind === 'sounds') t.sounds++; else t[kind][word] = (t[kind][word] || 0) + 1; SA.save(); };
+  SA.count = (kind, word) => { const t = SA.today(); if (kind === 'sounds') t.sounds++; else { const o = t[kind] || (t[kind] = {}); o[word] = (o[word] || 0) + 1; } SA.save(); };
   SA.clearLog = () => { data.log = SA.log = {}; SA.save(); };
 
   /* ---------- recordings and photos a grown-up adds (IndexedDB, this device only) ---------- */
@@ -82,20 +82,26 @@
   S.clock = (bpm, fn, perBeat = 4) => { if (!ctx) return { stop() {}, bpm() {} }; let i = 0, t = ctx.currentTime + .12, on = true; const tick = () => { if (!on) return; if (t < ctx.currentTime - .3) t = ctx.currentTime + .05; while (t < ctx.currentTime + .14) { fn(i++, t); t += 60 / bpm / perBeat; } }; const id = setInterval(tick, 25); tick(); return { stop() { on = false; clearInterval(id); }, bpm(v) { bpm = v; } }; };
   S.at = (t, fn) => setTimeout(fn, Math.max(0, (t - S.now()) * 1000));
 
-  /* ---------- speech: a family recording first, then the device's voice ---------- */
-  let tok = 0, clip;
-  SA.key = w => String(w).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
-  SA.hush = () => { tok++; if (clip) { clip.pause(); clip = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); };
+  /* ---------- speech: a family recording first, then Ace's boy voice (assets/voice), then the device's voice ---------- */
+  let tok = 0, clip, nodes = []; const pack = new Set(), bufs = {};
+  SA.key = w => String(w).toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/ +/g, ' ').trim();
+  SA.loadPack = () => fetch('assets/voice/index.json').then(r => r.ok ? r.json() : []).then(l => l.forEach(k => pack.add(k))).catch(() => {});
+  SA.hush = () => { tok++; if (clip) { clip.pause(); clip = null; } nodes.forEach(n => { try { n.stop(); } catch (e) {} }); nodes = []; if ('speechSynthesis' in window) speechSynthesis.cancel(); };
   SA.voices = () => 'speechSynthesis' in window ? speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)) : [];
   const pickVoice = () => { const vs = SA.voices(); return vs.find(v => v.name === SA.set.voice) || ['Samantha', 'Ava', 'Google US English', 'Aria', 'Jenny'].map(n => vs.find(v => v.name.includes(n))).find(Boolean) || vs.find(v => /US/i.test(v.lang)) || vs[0]; };
+  /* finds the clip for a line, or joins clips it already has: "I want" + "more" + "music" */
+  SA.clips = text => { const k = SA.key(text); if (pack.has(k)) return [k]; const w = k.split(' '), out = []; let i = 0; while (i < w.length) { let n = w.length - i; while (n && !pack.has(w.slice(i, i + n).join(' '))) n--; if (!n) return null; out.push(w.slice(i, i + n).join(' ')); i += n; } return out.length ? out : null; };
+  const load = k => bufs[k] || (bufs[k] = fetch('assets/voice/' + k.replace(/ /g, '_') + '.mp3').then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ctx.decodeAudioData(a, ok, no))).catch(e => { delete bufs[k]; throw e; }));
   SA.say = (text, o = {}) => {
-    SA.hush(); const my = tok; const est = .5 + String(text).length * .085 / (o.rate || SA.set.rate);
+    SA.hush(); const my = tok, est = .5 + String(text).length * .085 / (o.rate || SA.set.rate);
     SA.mic.mute(est);
     return new Promise(ok => {
       let done = false; const fin = () => { if (done) return; done = true; if (my === tok) SA.mic.mute(.3, true); ok(my === tok); };
-      const tts = () => { if (!('speechSynthesis' in window)) return setTimeout(fin, est * 1000); const u = new SpeechSynthesisUtterance(text), v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = o.rate || SA.set.rate; u.pitch = 1.08; u.volume = Math.min(1, SA.set.vol + .25); u.onend = u.onerror = fin; setTimeout(fin, est * 1000 + 1500); speechSynthesis.speak(u); };
-      const src = media['v:' + SA.key(text)];
-      if (src) { clip = new Audio(src); clip.volume = Math.min(1, SA.set.vol + .2); clip.onended = fin; clip.onerror = tts; clip.play().catch(tts); setTimeout(fin, 6000); } else tts();
+      const tts = () => { if (my !== tok) return fin(); if (!('speechSynthesis' in window)) return setTimeout(fin, est * 1000); const u = new SpeechSynthesisUtterance(text), v = pickVoice(); if (v) u.voice = v; u.lang = 'en-US'; u.rate = o.rate || SA.set.rate; u.pitch = 1.08; u.volume = Math.min(1, SA.set.vol + .25); u.onend = u.onerror = fin; setTimeout(fin, est * 1000 + 1500); speechSynthesis.speak(u); };
+      const src = media['v:' + SA.key(text)], ks = !src && !SA.set.voice && ctx && SA.clips(text);
+      if (src) { clip = new Audio(src); clip.volume = Math.min(1, SA.set.vol + .2); clip.onended = fin; clip.onerror = tts; clip.play().catch(tts); setTimeout(fin, 6000); }
+      else if (ks) Promise.all(ks.map(load)).then(bs => { if (my !== tok) return fin(); let t = ctx.currentTime + .02; bs.forEach((b, i) => { const s = ctx.createBufferSource(), n = ctx.createGain(); s.buffer = b; n.gain.value = 1.4; s.connect(n); n.connect(master); s.start(t); nodes.push(s); t += b.duration; }); const d = t - ctx.currentTime; SA.mic.mute(d + .2); setTimeout(fin, d * 1000); }).catch(tts);
+      else tts();
     });
   };
 
@@ -135,7 +141,7 @@
     emit({ type: 'level', level: M.level, dur: M.active ? performance.now() - start : 0 });
   }
   function begin() { M.active = true; start = performance.now(); SA.count('sounds'); emit({ type: 'sound' }); }
-  function end() { M.active = false; hot = 0; emit({ type: 'end', dur: performance.now() - start }); }
+  function end() { const d = performance.now() - start; if (performance.now() >= muteTo) { M.last = M.grab(Math.min(3, d / 1000 + .5)); M.lastAt = performance.now(); } M.active = false; hot = 0; emit({ type: 'end', dur: performance.now() - start }); }
   /* the Power Button gives the same result as a sound, so play never depends on speech */
   let tapT; M.press = d => { if (d === tapped) return; tapped = d; clearInterval(tapT); if (d) { start = performance.now(); emit({ type: 'sound', tap: true }); tapT = setInterval(() => { M.level += (.8 - M.level) * .2; emit({ type: 'level', level: M.level, tap: true, dur: performance.now() - start }); }, 40); } else { emit({ type: 'end', tap: true, dur: performance.now() - start }); tapT = setInterval(() => { M.level *= .85; emit({ type: 'level', level: M.level, tap: true }); if (M.level < .02) { M.level = 0; clearInterval(tapT); } }, 40); } };
 
@@ -144,6 +150,7 @@
   SA.obj = (p, c = '') => `<img class="obj ${c}" src="assets/obj/${p}.webp" alt="" draggable="false">`;
   const P = {
     home: '<path d="M4 12 12 5l8 7v8h-5v-5H9v5H4z"/>', talk: '<path d="M4 5h16v11h-8l-5 4v-4H4z"/>', star: '<path d="m12 3 2.7 5.8 6.3.7-4.700 4.300 1.300 6.200L12 16.900 6.400 20l1.300-6.200L3 9.500l6.300-.7z"/>',
+    ear: '<path d="M7 10a5.500 5.500 0 0 1 11 0c0 4-4 4.500-4 8a3 3 0 0 1-5.500 1.500M10 10.500a2.500 2.500 0 0 1 5 0c0 1.500-1.500 2-2 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     next: '<path d="M8 4l9 8-9 8z"/>', prev: '<path d="M16 4 7 12l9 8z"/>', play: '<path d="M7 4l13 8-13 8z"/>', stop: '<rect x="6" y="6" width="12" height="12" rx="2"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
     gear: '<path d="M10 3h4l.5 2.600 2.300 1.300 2.500-.9 2 3.500-2 1.700v1.600l2 1.700-2 3.500-2.500-.9-2.300 1.300L14 21h-4l-.5-2.600-2.300-1.300-2.500.9-2-3.500 2-1.700v-1.600l-2-1.700 2-3.500 2.500.9 2.300-1.300zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" fill-rule="evenodd"/>', x: '<path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>', again: '<path d="M18 9a7 7 0 1 0 1 5M19 4v6h-6" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/>', trash: '<path d="M6 8h12l-1 12H7zM4 5h16M9 5V3h6v2" stroke="currentColor" stroke-width="1.500"/>', photo: '<path d="M4 7h4l2-3h4l2 3h4v12H4zm8 2.500a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7z" fill-rule="evenodd"/>'
   };
