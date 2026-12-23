@@ -1,0 +1,62 @@
+name: Ace voice (Gemini)
+
+# Adds Ace's boy voice to every new line. Needs a repository secret named GEMINI_API_KEY
+# (Settings > Secrets and variables > Actions). New clips are added to the end of assets/voice/pack.mp3.
+on:
+  # Daily, just after Gemini's quota resets (midnight Pacific). The quota is shared with the
+  # Princess Genesis voice run, so Ace takes at most 100 clips a day and runs first.
+  schedule:
+    - cron: '7 8 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "samples = audition voices, full = add the missing lines"
+        type: choice
+        options: [samples, full]
+        default: full
+      voice:
+        description: "Gemini voice"
+        default: Puck
+      pitch:
+        description: "1.0 = natural; higher = younger"
+        default: "1.2"
+      limit:
+        description: "most new clips this run (0 = no limit)"
+        default: "100"
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 200
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install ffmpeg (prebuilt, fast)
+        id: ff
+        continue-on-error: true
+        uses: FedericoCarboni/setup-ffmpeg@v3
+      - name: Install ffmpeg (fallback)
+        if: steps.ff.outcome == 'failure'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - name: List every line
+        run: node tools/voice_lines.js
+      - name: Make clips with Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python3 tools/gemini_voice.py --mode "${{ inputs.mode || 'full' }}" --voice "${{ inputs.voice || 'Puck' }}" \
+            --pitch "${{ inputs.pitch || '1.2' }}" --limit "${{ inputs.limit || '100' }}" --max-minutes 180
+      - name: Save to the repo
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add assets/voice tools/lines.json
+          git diff --cached --quiet && echo "nothing new" && exit 0
+          # new app version so installed apps fetch the bigger voice pack
+          n=$(grep -o "super-ace-v[0-9]*" sw.js | head -1 | grep -o "[0-9]*$"); sed -i "s/super-ace-v$n/super-ace-v$((n+1))/" sw.js
+          git add sw.js
+          git commit -m "Ace voice: ${{ inputs.mode || 'full' }} (${{ inputs.voice || 'Puck' }})"
+          git pull --rebase && git push
