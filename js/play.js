@@ -6,7 +6,7 @@
 
   /* ---------- Power Voice: any sound makes something wonderful happen ---------- */
   SA.screens.power = { name: 'Power Voice', open(el) {
-    SA.menu(el, [{ go: 'fly', name: 'Fly', pic: SA.ace('fly'), c: '#2f9e6e' }, { go: 'city', name: 'Light the City', pic: SA.obj('light'), c: '#c98a12' }, { go: 'echo', name: 'Echo Bot', pic: SA.obj('bot'), c: '#1f8f9c' }, { go: 'does', name: 'What Can Ace Do?', pic: SA.ace('jump'), c: '#4a6fc4' }, { go: 'mouth', name: 'Mouth Moves', pic: SA.ace('ooh'), c: '#d9603b' }, { go: 'party', name: 'Hero Dance', pic: SA.ace('dance_l'), c: '#8a4a8f' }]);
+    SA.menu(el, [{ go: 'fly', name: 'Fly', pic: SA.ace('fly'), c: '#2f9e6e' }, { go: 'city', name: 'Light the City', pic: SA.obj('light'), c: '#c98a12' }, { go: 'echo', name: 'Echo Bot', pic: SA.obj('bot'), c: '#1f8f9c' }, { go: 'does', name: 'What Can Ace Do?', pic: SA.ace('jump'), c: '#4a6fc4' }, { go: 'mouth', name: 'Mouth Moves', pic: SA.ace('ooh'), c: '#d9603b' }, { go: 'duo', name: 'Two Words', pic: '<span class="num">1+1</span>', c: '#b5482a' }, { go: 'party', name: 'Hero Dance', pic: SA.ace('dance_l'), c: '#8a4a8f' }]);
   } };
 
   SA.screens.fly = { name: 'Fly', back: 'power', say: 'Make a sound. Any sound! Ace flies.', open(el) {

@@ -9,7 +9,7 @@
   SA.go = (id, fromHash) => {
     const [k, n] = id.split(':'), s = SA.screens[k]; if (!s) return SA.go('home');
     SA.unlock(); SA.hush(); if (close) { try { close(); } catch (e) { console.error(e); } } close = null; SA.onStar = null; const prev = cur; cur = id;
-    if (!['power', 'fly', 'city', 'echo', 'saygo', 'beatsay', 'stories', 'story', 'pets', 'pet', 'missions', 'mission', 'does', 'mouth', 'party', 'cards', 'deck'].includes(k)) SA.mic.stop();
+    if (!['power', 'fly', 'city', 'echo', 'saygo', 'beatsay', 'stories', 'story', 'pets', 'pet', 'missions', 'mission', 'does', 'mouth', 'party', 'cards', 'deck', 'duo', 'spell'].includes(k)) SA.mic.stop();
     main.innerHTML = ''; main.className = 's-' + k; const el = document.createElement('div'); el.className = 'screen'; main.append(el); scrollTo(0, 0);
     top.hidden = k === 'home'; $('#title').textContent = k === 'story' ? SA.W.stories[n].name : k === 'song' ? SA.W.songs[n].name : k === 'track' ? SA.W.tracks[n].name : s.name || '';
     $('#homeb').dataset.go = s.back || 'home'; $('#homeb').innerHTML = SA.ic(s.back ? 'prev' : 'home'); $('#homeb').setAttribute('aria-label', s.back ? 'Back' : 'Home');

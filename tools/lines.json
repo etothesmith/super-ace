@@ -232,7 +232,11 @@
   "seventeen",
   "eighteen",
   "nineteen",
-  "twenty"
+  "twenty",
+  "line",
+  "zigzag",
+  "house",
+  "crown"
  ],
  "letters": [
   "A",
@@ -403,6 +407,11 @@
   "Find the number",
   "How many?",
   "What comes next?",
+  "Two Words! Put two words together, and watch what happens.",
+  "Light Trail! Follow the path with your finger.",
+  "Star Dots! Touch the numbers and make a picture.",
+  "Build a Word! Tap the letters to make the word.",
+  "Light Pattern! What color comes next?",
   "Find It! Listen, and find the right picture.",
   "Colors! Find the color I say.",
   "Count! Count the things with me.",

@@ -87,11 +87,12 @@
   const quiz = (el, make) => {
     let good = 0, tk = 0; el.innerHTML = `<div class="stage pick quiz"><div class="ask">${SA.ace('rest')}<button class="askb"></button></div><div class="opts"></div></div>`; const op = $('.opts', el), ab = $('.askb', el), img = $('.ask .ace', el); let q;
     const say = async () => { for (const s of q.say) if (!await SA.say(s)) return; };
-    const next = async () => { const my = ++tk; q = make(good); let tries = 0; const all = shuf([q.a, ...q.o]); ab.innerHTML = q.show; op.className = 'opts n' + all.length; op.innerHTML = all.map(x => `<button aria-label="${q.name(x)}"><b class="big">${q.draw ? q.draw(x) : x}</b></button>`).join(''); const B = $$('button', op);
+    const next = async () => { const my = ++tk; q = make(good); let tries = 0; const all = shuf([q.a, ...q.o]); ab.innerHTML = q.show; op.className = 'opts n' + all.length; op.innerHTML = all.map(x => `<button aria-label="${q.name(x)}">${q.raw ? q.draw(x) : `<b class="big">${q.draw ? q.draw(x) : x}</b>`}</button>`).join(''); const B = $$('button', op);
       B.forEach((b, i) => b.onclick = async () => { if (my !== tk) return; SA.count('taps', q.name(all[i])); if (all[i] === q.a) { tk++; b.classList.add('yes'); B.forEach(o => o !== b && o.classList.add('dim')); S.yay(); SA.sparkleOn(b); if (!tries) good++; const h = $('.hole', ab); if (h) h.textContent = q.a; SA.trick(img, SA.rand(['clap', 'jump', 'dance', 'proud'])); await SA.say(q.name(q.a) + '!'); await wait(1300); if (el.isConnected) next(); } else { S.pop(0, -2); if (++tries) B[all.indexOf(q.a)].classList.add('glowh'); await SA.say(q.name(all[i])); if (my === tk) { await wait(250); if (my === tk) say(); } } });
       await wait(350); if (my === tk) say(); };
     ab.onclick = say; SA.onStar = () => q.name(q.a); next(); return () => { tk++; SA.onStar = null; };
   };
+  SA.quiz = quiz;
   const cnt = g => g < 3 ? 1 : g < 9 ? 2 : 3, near = (n, lo, hi, k) => shuf(Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(x => x !== n && Math.abs(x - n) <= 6)).slice(0, k), top = g => Math.min(20, 5 + Math.floor(g / 2) * 2);
   SA.screens.findabc = { name: 'Letter Power', back: 'school', open: el => quiz(el, g => { const a = SA.rand(ABC); return { a, o: shuf(ABC.filter(x => x !== a)).slice(0, cnt(g)), say: ['Find the letter', a], show: `${SA.ic('play')}<b>${g < 6 ? a : '?'}</b>`, name: x => x }; }) };
   SA.screens.little = { name: 'Big and Little', back: 'school', open: el => quiz(el, g => { const a = SA.rand(ABC); return { a, o: shuf(ABC.filter(x => x !== a && !'BDPQIL'.includes(x))).slice(0, cnt(g)), say: ['Find the little letter', a], show: `${SA.ic('play')}<b>${a}</b>`, draw: x => x.toLowerCase(), name: x => x }; }) };
