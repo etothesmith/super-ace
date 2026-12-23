@@ -15,7 +15,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 /* top bar */
 #top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;height:calc(68px + var(--sat));padding:var(--sat) 12px 0;background:var(--deep)}
 #title{flex:1;font-size:20px;line-height:1.1;font-weight:600}
-.tb{height:52px;min-width:52px;border-radius:16px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
+.tb{height:60px;min-width:60px;border-radius:16px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px;flex:none}
 #starb{color:var(--gold);transition:transform .7s}
 #starb.hold{transform:scale(1.3)}
 .talkb{background:#b5482a;padding:0 14px;font-weight:600}
@@ -65,7 +65,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 .micnote{text-align:center;font-size:15px;line-height:1.3;color:var(--soft);padding:6px 16px 0;min-height:1.3em}
 .hint{font-size:20px;color:var(--soft);text-align:center}.hint.big{font-size:32px;color:#fff;font-weight:600}.hint.low{position:absolute;bottom:18%;pointer-events:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:8px 12px}
-.chips button{min-height:48px;padding:0 18px;border-radius:24px;background:var(--panel);font-weight:600;font-size:17px}
+.chips button{min-height:56px;padding:0 18px;border-radius:24px;background:var(--panel);font-weight:600;font-size:17px}
 .chips button.on{background:var(--gold);color:var(--dark)}
 /* city */
 .city{background:linear-gradient(#0c2536,#1c5068);overflow:hidden}
@@ -160,7 +160,7 @@ select,textarea{font:inherit;font-size:17px;background:var(--panel);color:var(--
 .note{min-height:1.4em}
 /* beat maker extras */
 .tabs{flex-wrap:nowrap;gap:5px;padding:8px 0;width:100%;max-width:640px}.tabs button{flex:1;padding:0 4px;font-size:16px}
-.chips.sm{gap:6px;padding:0}.chips.sm button{min-height:44px;padding:0 13px;font-size:15px}
+.chips.sm{gap:6px;padding:0}.chips.sm button{min-height:52px;padding:0 13px;font-size:15px}
 .gridv .row{grid-template-columns:54px repeat(8,minmax(0,1fr));gap:4px}.rl{background:var(--c);color:var(--dark);border-radius:11px;font-size:13px;font-weight:600;touch-action:none}.rl.hit{animation:hit .45s}.cell{min-height:34px}
 .loops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.loop{border-radius:24px;background:var(--panel);font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center;gap:12px}.loop i{width:26px;height:26px;border-radius:50%;background:var(--c);transition:transform .3s}.loop.on{background:var(--c);color:var(--dark)}.loop.on i{background:#fff}.loop.beat i{transform:scale(1.5)}
 .keysv{display:flex;flex-direction:column}.keysv .chips button{padding:0 14px}.keys{flex:1;min-height:0;display:flex;align-items:flex-end;gap:5px;touch-action:none}.keys button{flex:1;height:var(--h);border-radius:14px;background:var(--c);touch-action:none}.keys .hit{animation:hit .45s ease-out}
@@ -275,3 +275,10 @@ select,textarea{font:inherit;font-size:17px;background:var(--panel);color:var(--
 @media(orientation:landscape) and (max-height:560px){.spell{grid-template-columns:auto 1fr 1.5fr;grid-template-rows:minmax(0,1fr) minmax(0,1.1fr) auto;gap:4px 12px;padding:6px 10px 0}.spell .nav{grid-column:1;grid-row:1/4;flex-direction:column;gap:10px}.spell .nav button{width:50px;height:50px}.spell .lcard{grid-column:2;grid-row:1/4;border-radius:26px}.spell .slots{grid-column:3;grid-row:1}.spell .tiles2{grid-column:3;grid-row:2;flex-wrap:nowrap;gap:7px}.spell .heard{grid-column:3;grid-row:3;min-height:22px}.spell .slots b,.spell .tiles2 button{width:min(7vw,54px);height:min(7vw,54px);font-size:32px}
 .duo{grid-template-rows:auto auto minmax(0,1fr);gap:2px 12px;padding:4px 10px 0}.duo .slots b{height:38px;font-size:22px}.duo .heard{min-height:20px;font-size:15px}.duo .dos{gap:6px;padding:0}.duo .dos button{min-height:46px;height:46px;font-size:13px;flex-direction:row;gap:5px}.duo .dos .obj{height:26px}.duo .dos .emo{font-size:20px}.quiz .ask:has(.patt) .ace{height:24dvh}}
 .quiz .askb:has(.patt){background:#fff8e6}.patt .q{box-shadow:inset 0 0 0 4px #7fa9bd}
+
+.chips .ci{font-size:1.25em;margin-right:6px;line-height:1}
+
+.ready{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow-y:auto;align-content:start}.rdy{border-radius:24px;background:var(--c);color:var(--dark);display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:84px;font-size:19px;text-align:left;line-height:1.1}.rdy em{font-style:normal;font-size:38px}.rdy.on{box-shadow:0 0 0 6px var(--gold);animation:hit .9s ease-in-out infinite alternate}
+.pad .pic,.loop .pic{font-style:normal;font-size:30px;line-height:1}.loops{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{flex-direction:column;gap:4px;font-size:18px;min-height:84px}
+.ctl .slow,.ctl .fast{font-size:30px}
+.beat .chips.tabs{flex-wrap:nowrap;gap:6px;padding:8px}.beat .chips.tabs button{flex:1 1 0;min-width:0;padding:4px 2px;flex-direction:column;display:flex;align-items:center;justify-content:center;font-size:13px;min-height:62px;border-radius:18px}.beat .chips.tabs .ci{margin:0;font-size:24px}

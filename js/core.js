@@ -10,7 +10,7 @@
 
   /* ---------- saved data ---------- */
   const KEY = 'superAce.v1';
-  const defaults = { vol: .7, calm: false, wait: 7, goal: 4, sens: 3, rate: .8, voice: '', micOK: false };
+  const defaults = { arrive: true, vol: .7, calm: false, wait: 7, goal: 4, sens: 3, rate: .8, voice: '', micOK: false };
   let data = { set: {}, log: {} };
   try { data = Object.assign(data, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   data.set = Object.assign({}, defaults, data.set);

@@ -166,6 +166,58 @@
     SA.say('Need help? Tap a big picture to choose a game.');
   }, 5000);
 
+
+  /* ---------- talk-through: every screen tells a little one what to do ----------
+     Screens that already speak on arrival are left alone. Grown-ups: Settings > Help for little ones. */
+  const ARRIVE = {
+    home: { say: 'Pick a game! Tap a big picture.' },
+    missions: { say: 'Pick a mission! Tap a picture to start.' },
+    power: { say: 'Pick a power! Tap a picture, then use your voice.' },
+    duo: { say: 'Say two words together, and Ace does it!' },
+    beatsay: { say: 'Listen to the beat, then say the word!' },
+    songs: { say: 'Pick a song! Tap a picture to sing with Ace.' },
+    song: { say: 'Sing along with Ace! Say the words when they light up.' },
+    track: { say: 'Sing along with Ace! Say the words when they light up.' },
+    beats: { say: 'Make a beat! Tap a star beat to start the music, or tap the big buttons to play sounds.' },
+    stories: { say: 'Pick a story! Tap a book to read with Ace.' },
+    school: { say: 'Hero School! Pick a game. Tap a picture.' },
+    spin: { say: 'Tap the spinner to make it spin!' },
+    popit: { say: 'Pop the bubbles! Tap them, pop, pop, pop!' },
+    paint: { say: 'Paint with your finger! Move it on the screen.' },
+    glow: { say: 'Touch the screen to make it glow!' },
+    rain: { say: 'Listen to the rain. Tap to make it rain more.' },
+    switches: { say: 'Tap the switches to turn the lights on and off!' },
+    day: { say: 'My Day! First this, then that. Tap the picture when it is done.' },
+    talk: { say: 'Tap a picture, and Ace says the word!' }
+  };
+  let spoke = 0; const say0 = SA.say; SA.say = function () { spoke++; return say0.apply(this, arguments); };
+  const heard = {};
+  const go0 = SA.go; SA.go = function (id) {
+    const r = go0.apply(this, arguments), k = String(id).split(':')[0], n0 = spoke;
+    if (SA.set.arrive !== false && ARRIVE[k]) setTimeout(() => {
+      if (spoke !== n0 || screenKey() !== k || document.querySelector('.sg-layer, .sg-confirm, #splash')) return;
+      if (heard[k] && Date.now() - heard[k] < 45000) return;     // not again and again when hopping back and forth
+      heard[k] = Date.now(); SA.say(ARRIVE[k].say);
+    }, 1400);
+    return r;
+  };
+  /* word-only buttons get a picture, and say their name when tapped (for kids who can't read yet) */
+  const PIC = { 'Any sound': '🗣️', 'My voice': '🎤', 'Tiny': '🐭', 'Giant': '🦖', 'Slow': '🐢', 'Fast': '🐇', 'Dance': '💃', 'Pads': '🥁', 'Loops': '🔁', 'Grid': '🟦',
+    'Keys': '🎹', 'Sounds': '🔊', '123': '🔢', 'Lines': '✏️', 'ABC': '🔠', 'abc': '🔡', 'Three': '🌀', 'Star': '⭐', 'Sun': '☀️', 'Sound': '🔊', 'Drizzle': '🌦️',
+    'Rain': '🌧️', 'Pour': '⛈️', 'First is done': '✅', 'Change first': '🔄', 'Change then': '🔄', 'Stop': '⏹️', 'Surprise': '🎁', 'Kits': '🧰', 'Moods': '🎭', 'Ready': '⭐', 'Trap': '🎛️', 'Old school': '📻', 'Robot': '🤖', 'Splash': '💦', 'Jungle': '🌴', 'Rock': '🎸', 'Disco': '🪩', 'Dino': '🦖', 'Rocket': '🚀', 'Toy box': '🧸', 'Night': '🌙', 'Sunny': '☀️', 'Space': '🪐', 'Deep': '🌊', 'Happy': '😄', 'Hero': '🦸', 'Spooky': '👻', 'Dreamy': '💤', 'Off': '🔇', 'On': '🔊', 'Bell': '🔔', 'Pluck': '🪕', 'Voice': '🗣️', 'Drop': '💧', 'Steel': '🥁', 'Wood': '🪵', 'Choir': '🎶', 'Bounce': '🏀', 'March': '🥁', 'Chill': '😌', 'Hip-hop': '🎧', 'Island': '🏝️', 'Stomp': '🦶', 'Clear': '🧽' };
+  const pet = /^(Rex|Spike|Chomp|Bolt|Max|Scout|Shadow|Ziggy|Boots|Zoom|Hopper|Cotton)$/;
+  const decorate = () => screenKey() !== 'grown' && document.querySelectorAll('#main .chips button:not([data-ci])').forEach(b => {
+    b.dataset.ci = 1; const t = (b.textContent || '').trim();
+    const e = PIC[t] || (/^\d+ min$/.test(t) ? '⏱️' : pet.test(t) ? '🏷️' : '');
+    if (e && !/\p{Extended_Pictographic}/u.test(t)) b.insertAdjacentHTML('afterbegin', `<span class="ci" aria-hidden="true">${e}</span>`);
+    if (/[A-Za-z]/.test(t) && !/\p{Extended_Pictographic}/u.test(t)) b.dataset.say = t;
+  });
+  new MutationObserver(decorate).observe(main, { childList: true, subtree: true });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#main .chips button[data-say]'); if (!b || SA.set.arrive === false) return;
+    const n0 = spoke; setTimeout(() => { if (spoke === n0) SA.say(b.dataset.say.replace(/^(\d+) min$/, '$1 minutes')); }, 60);
+  });
+
   // the button tour after Start
   const start = document.getElementById('start');
   if (start) { const orig = start.onclick; start.onclick = e => { orig && orig(e); if (SA.set.tour) setTimeout(() => { if (screenKey() === 'home') homeTour(); }, 2300); }; }

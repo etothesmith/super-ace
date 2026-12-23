@@ -14,6 +14,9 @@ const phrases = [...W.levels.map(l => l.say), ...W.levels.flatMap(l => l.type ==
 const gd = fs.readFileSync(path.join(__dirname, '../js/guide.js'), 'utf8');
 const guide = [...Object.values(eval('(' + gd.match(/const DESC = (\{[\s\S]*?\n  \});/)[1] + ')')), ...[...gd.matchAll(/(?:const (?:ASK|PICK|REMIND) = |say: |SA\.say\()'([^']+)'/g)].map(m => m[1]), "Hi! I'm Super Ace! Let me show you what every button does!"];
 phrases.push(...guide);
+const bm = fs.readFileSync(path.join(__dirname, '../js/beatmaker.js'), 'utf8');
+phrases.push(...[...bm.matchAll(/\['[^']+', '([A-Z][^']+)', '[^']+', '[^']+', \d+/g)].map(m => m[1] + '!'));   // one-tap Ready beats
+words.push(...Object.keys(eval('(' + gd.match(/const PIC = (\{[\s\S]*?\});/)[1] + ')')).filter(k => /[a-z]/i.test(k)));   // picture buttons say their name
 const stories = W.stories.flatMap(s => s.pages.flatMap(p => [p.t, ...(p.pick || []).map(c => c[2])]));
 const key = w => String(w).toLowerCase().replace(/[^a-z0-9 ]/g, '').trim().replace(/ +/g, ' ');
 const seen = new Set(), out = { words: [], letters: [], phrases: [], stories: [] };
