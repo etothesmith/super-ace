@@ -29,26 +29,28 @@ SA.W = {
     { s: 'buzz', lead: 'The bee says', pic: '🐝', act: 'wiggle' },
     { s: 'splash', lead: 'The water goes', pic: 'water', act: 'bounce' }
   ],
+  /* short-vowel (CVC) words for the learning games, and the picture for each */
+  pics: {'dog': 'dog', 'bus': 'bus', 'hat': 'hat', 'box': 'box', 'cat': 'pet:kitten:sit', 'pup': 'pet:pup:sit', 'pig': '🐷', 'sun': '☀️', 'cup': '🥤', 'bed': '🛏️', 'fox': '🦊', 'bug': '🐛', 'hen': '🐔', 'van': '🚐', 'jet': '✈️', 'map': '🗺️', 'pen': '🖊️', 'pot': '🍲', 'net': '🥅', 'bat': '🦇', 'rat': '🐀', 'bag': '👜', 'cap': '🧢', 'can': '🥫', 'mug': '☕', 'tub': '🛁', 'log': '🪵', 'hut': '🛖', 'web': '🕸️', 'nut': '🥜', 'jam': '🍯', 'ham': '🍖', 'yam': '🍠', 'pan': '🍳', 'mom': '👩🏾', 'dad': '👨🏾', 'kid': '🧒🏾', 'leg': '🦵🏾', 'lip': '👄', 'cab': '🚕', 'pin': '📌', 'six': '6️⃣', 'ten': '🔟', 'zap': '⚡', 'gas': '⛽', 'sad': '😢', 'mad': '😠', 'run': '🏃🏾', 'nap': '😴', 'cut': '✂️', 'dig': '⛏️', 'red': '🔴', 'hot': '🔥'},
   go: [
-    { w: 'go', lead: 'Ready, set', pic: 'car', act: 'drive' },
+    { w: 'bus', lead: 'Here comes the', pic: 'bus', act: 'drive' },
     { w: 'pop', lead: 'Bubbles go', pic: 'bubbles', act: 'pop' },
-    { w: 'up', lead: 'Super Ace goes', pic: 'ace', act: 'up' },
-    { w: 'more', lead: 'Cookie! I want', pic: 'cookie', act: 'more' },
-    { w: 'light', lead: 'Turn on the', pic: 'light', act: 'on' },
-    { w: 'ball', lead: 'Bounce the', pic: 'ball', act: 'bounce' },
-    { w: 'woof', lead: 'The puppy says', pic: 'dog', act: 'wiggle' },
-    { w: 'bye', lead: 'The bus is leaving. Say', pic: 'bus', act: 'drive' },
-    { w: 'open', lead: 'Who is in the box?', pic: 'box', act: 'open' },
-    { w: 'choo', lead: 'The train goes choo', pic: 'train', act: 'drive' },
-    { w: 'quack', lead: 'The duck says', pic: 'duck', act: 'wiggle' },
-    { w: 'eat', lead: 'Apple! Time to', pic: 'apple', act: 'bounce' },
-    { w: 'hi', lead: 'Here comes Rex! Say', pic: 'pet:dino:wave', act: 'wiggle' },
-    { w: 'boom', lead: 'Boom Bot goes', pic: 'bot', act: 'boom' }
+    { w: 'hop', lead: 'Bunny, bunny,', pic: 'pet:bunny:dance', act: 'bounce' },
+    { w: 'dog', lead: 'Woof woof! It is a', pic: 'dog', act: 'wiggle' },
+    { w: 'cat', lead: 'Meow! It is a', pic: 'pet:kitten:sit', act: 'wiggle' },
+    { w: 'box', lead: 'Who is in the', pic: 'box', act: 'open' },
+    { w: 'hat', lead: 'Put on your', pic: 'hat', act: 'bounce' },
+    { w: 'sun', lead: 'Good morning,', pic: '☀️', act: 'up' },
+    { w: 'pig', lead: 'Oink oink! It is a', pic: '🐷', act: 'wiggle' },
+    { w: 'zap', lead: 'Ace turns on the light. Ready, set,', pic: 'light', act: 'on' },
+    { w: 'yum', lead: 'Cookies! Yum, yum,', pic: 'cookie', act: 'more' },
+    { w: 'hug', lead: 'Rex wants a', pic: 'pet:dino:wave', act: 'wiggle' },
+    { w: 'bug', lead: 'Look! A little', pic: '🐛', act: 'wiggle' },
+    { w: 'run', lead: 'Ready, set,', pic: '🏃🏾', act: 'drive' }
   ],
   /* Beat and Say: two beats, two drums, low note then high note. */
+  /* Beat and Say: two short-vowel words, one drum beat each */
   beats: [
-    ['bye', 'bye', 'bus'], ['bub', 'ble', 'bubbles'], ['go', 'go', 'car'], ['wa', 'ter', 'water'], ['pup', 'py', 'dog'],
-    ['more', 'please', 'cookie', 1], ['all', 'done', 'cheer', 1], ['light', 'on', 'light', 1], ['my', 'turn', 'wave', 1], ['help', 'me', 'listen', 1], ['ap', 'ple', 'apple'], ['di', 'no', 'pet:dino:sit'], ['choo', 'choo', 'train'], ['quack', 'quack', 'duck'], ['ro', 'bot', 'bot']
+    ['pop', 'pop', 'bubbles'], ['hop', 'hop', 'pet:bunny:dance'], ['big', 'dog', 'dog', 1], ['red', 'bus', 'bus', 1], ['hot', 'sun', '☀️', 1], ['red', 'hat', 'hat', 1], ['big', 'pig', '🐷', 1], ['tap', 'tap', 'drum'], ['yum', 'yum', 'cookie'], ['run', 'run', '🏃🏾'], ['hug', 'mom', '👩🏾', 1], ['get', 'box', 'box', 1], ['cat', 'nap', 'pet:kitten:sit', 1], ['zap', 'zap', 'light'], ['dig', 'dig', '⛏️']
   ],
   /* Songs. Each line: lead-in, target word, picture (name from assets/obj or assets/ace, or an emoji/text). */
   songs: [
@@ -159,10 +161,10 @@ SA.W = {
     { name: 'Wake Up, City', type: 'any', pic: 'wave', c: '#2f9e6e', say: 'Every sound turns on a light!', tag: 'Any sound', turns: 6 },
     { name: 'Rocket Fuel', type: 'long', pic: '🚀', c: '#d9603b', say: 'Make a long sound!', tag: 'A long sound', turns: [.6, 1, 1.5, 2] },
     { name: 'Knock Knock', type: 'again', pic: '🚪', c: '#8a5a33', say: 'Make two sounds!', tag: 'Two and three sounds', turns: [[2, 'pet:pup:wave'], [2, 'pet:dino:wave'], [3, 'pet:kitten:wave'], [3, 'bot'], [3, 'pet:bunny:dance']] },
-    { name: 'Sound Safari', type: 'word', pic: 'duck', c: '#3d7a3a', say: 'Ready, set, go!', tag: 'Animal and hero sounds', turns: [['beep', 'bus', 'The bus says'], ['quack', 'duck', 'The duck says'], ['meow', 'pet:kitten:sit', 'Kitty on the beat goes'], ['woof', 'dog', 'The puppy says'], ['roar', 'pet:dino:sit', 'Dino on the beat goes'], ['choo', 'train', 'The train goes'], ['boom', 'bot', 'Boom Bot goes']] },
-    { name: 'Light Power', type: 'city', pic: 'light', c: '#c98a12', say: 'Turn on the light!', tag: 'One word: light', turns: 6 },
-    { name: 'Hero Words', type: 'word', pic: 'fly', c: '#1f8f9c', say: 'Hero words have power.', tag: 'First words', turns: [['go', 'car', 'Ready, set', 'drive'], ['up', 'ace', 'Super Ace goes', 'up'], ['pop', 'bubbles', 'Bubbles go', 'pop'], ['ball', 'ball', 'Bounce the', 'bounce'], ['open', 'box', 'Who is in the box?', 'open'], ['light', 'light', 'Turn on the', 'on'], ['cookie', 'cookie', 'Yum! A', 'bounce'], ['bye', 'bus', 'The bus is leaving. Say', 'drive']] },
-    { name: 'You Choose', type: 'pick', pic: 'listen', c: '#4a6fc4', say: 'Ready, set, go!', tag: 'Picking with a word', turns: [[['ball', 'ball'], ['car', 'car']], [['cookie', 'cookie'], ['apple', 'apple']], [['puppy', 'pet:pup:sit'], ['dino', 'pet:dino:sit']], [['train', 'train'], ['bubble', 'bubbles']], [['drum', 'drum'], ['light', 'light']], [['fish', 'fish'], ['duck', 'duck']]] },
-    { name: 'Two-Word Power', type: 'two', pic: 'cheer', c: '#8a4a8f', say: 'Hero words have power.', tag: 'Two words together', turns: [['go', 'car', 'car', 'drive'], ['more', 'cookie', 'cookie', 'more'], ['light', 'on', 'light', 'on'], ['pop', 'bubble', 'bubbles', 'pop'], ['bye', 'bus', 'bus', 'drive'], ['open', 'box', 'box', 'open'], ['hi', 'dino', 'pet:dino:wave', 'wiggle'], ['help', 'ace', 'fly', 'up']] }
+    { name: 'Animal Safari', type: 'word', pic: 'dog', c: '#3d7a3a', say: 'Who is it?', tag: 'Animal words', turns: [['dog', 'dog', 'Woof woof! It is a'], ['cat', 'pet:kitten:sit', 'Meow! It is a'], ['pig', '🐷', 'Oink oink! It is a'], ['hen', '🐔', 'Cluck cluck! It is a'], ['pup', 'pet:pup:sit', 'Yip yip! It is a'], ['bug', '🐛', 'Buzz! It is a'], ['fox', '🦊', 'Look! It is a']] },
+    { name: 'Light Power', type: 'city', pic: 'light', c: '#c98a12', say: 'Zap! Turn on the light!', tag: 'One word: zap', turns: 6 },
+    { name: 'Hero Words', type: 'word', pic: 'fly', c: '#1f8f9c', say: 'Hero words have power.', tag: 'First words', turns: [['bus', 'bus', 'Here comes the', 'drive'], ['pop', 'bubbles', 'Bubbles go', 'pop'], ['hop', 'pet:bunny:dance', 'Bunny, bunny,', 'bounce'], ['box', 'box', 'Who is in the', 'open'], ['hat', 'hat', 'Put on your', 'bounce'], ['sun', '☀️', 'Good morning,', 'up'], ['yum', 'cookie', 'Cookies! Yum, yum,', 'more'], ['run', '🏃🏾', 'Ready, set,', 'drive']] },
+    { name: 'You Choose', type: 'pick', pic: 'listen', c: '#4a6fc4', say: 'Ready, set, go!', tag: 'Picking with a word', turns: [[['dog', 'dog'], ['cat', 'pet:kitten:sit']], [['bus', 'bus'], ['van', '🚐']], [['hat', 'hat'], ['cap', '🧢']], [['pig', '🐷'], ['hen', '🐔']], [['box', 'box'], ['bag', '👜']], [['sun', '☀️'], ['bug', '🐛']]] },
+    { name: 'Two-Word Power', type: 'two', pic: 'cheer', c: '#8a4a8f', say: 'Hero words have power.', tag: 'Two words together', turns: [['big', 'dog', 'dog', 'wiggle'], ['red', 'bus', 'bus', 'drive'], ['hot', 'sun', '☀️', 'up'], ['get', 'box', 'box', 'open'], ['hug', 'pup', 'pet:pup:wave', 'wiggle'], ['red', 'hat', 'hat', 'bounce'], ['big', 'pig', '🐷', 'wiggle'], ['yum', 'jam', '🍯', 'more']] }
   ]
 };

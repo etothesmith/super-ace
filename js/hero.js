@@ -55,19 +55,15 @@
 
   /* ---------- Word Cards: see it, hear it, say it ---------- */
   SA.CARDS = [
-    ['Animals', '🐶', [['dog', 'dog'], ['cat', '🐱'], ['cow', '🐮'], ['pig', '🐷'], ['duck', 'duck'], ['horse', '🐴'], ['sheep', '🐑'], ['fish', 'fish'], ['bird', '🐦'], ['bee', '🐝'], ['frog', '🐸'], ['goat', '🐐']]],
-    ['Zoo', '🦁', [['lion', '🦁'], ['bear', '🐻'], ['monkey', '🐵'], ['zebra', '🦓'], ['elephant', '🐘'], ['octopus', '🐙'], ['dino', 'pet:dino:wave'], ['puppy', 'pet:pup:wave']]],
-    ['Food', '🍎', [['apple', 'apple'], ['banana', '🍌'], ['cookie', 'cookie'], ['pizza', '🍕'], ['egg', '🥚'], ['milk', '🥛'], ['cheese', '🧀'], ['grapes', '🍇'], ['chicken', '🍗'], ['juice', '🧃'], ['water', 'water'], ['orange', '🍊']]],
-    ['My Body', '🖐🏾', [['hand', '✋🏾'], ['foot', '🦶🏾'], ['eye', '👁️'], ['ear', '👂🏾'], ['nose', '👃🏾'], ['mouth', '👄'], ['arm', '💪🏾'], ['leg', '🦵🏾'], ['head', '👦🏾'], ['tummy', '👕']]],
-    ['Things That Go', '🚗', [['car', 'car'], ['bus', 'bus'], ['train', 'train'], ['truck', 'truck'], ['bike', '🚲'], ['boat', '⛵'], ['plane', '✈️'], ['rocket', '🚀'], ['van', '🚐']]],
-    ['At Home', '🏠', [['bed', '🛏️'], ['chair', '🪑'], ['door', '🚪'], ['light', 'light'], ['book', '📖'], ['phone', '📱'], ['spoon', '🥄'], ['key', '🔑'], ['bath', '🛁'], ['box', 'box']]],
-    ['Toys', '🧸', [['ball', 'ball'], ['drum', 'drum'], ['teddy', '🧸'], ['kite', '🪁'], ['blocks', '🧱'], ['robot', 'bot'], ['bubbles', 'bubbles'], ['yo-yo', '🪀']]],
-    ['Outside', '🌳', [['sun', '☀️'], ['moon', '🌙'], ['star', '⭐'], ['rain', '🌧️'], ['snow', '❄️'], ['tree', '🌳'], ['flower', '🌸']]],
-    ['Clothes', '👟', [['shoe', 'shoe'], ['hat', 'hat'], ['shirt', '👕'], ['pants', '👖'], ['socks', '🧦'], ['boots', '🥾']]],
-    ['People', '👨🏾‍👩🏾‍👦🏾', [['mom', '👩🏾'], ['dad', '👨🏾'], ['baby', '👶🏾'], ['friend', '🧒🏾'], ['doctor', '👩🏾‍⚕️'], ['queen', '👸🏾']]],
-    ['Doing', '🏃🏾', [['run', '🏃🏾'], ['walk', '🚶🏾'], ['jump', '#a:jump'], ['clap', '#a:clap'], ['dance', '#a:dance_l'], ['hug', '#a:hug'], ['wave', 'wave'], ['sing', 'sing'], ['fly', 'fly'], ['sit', 'calm'], ['kick', '⚽'], ['throw', '🏀'], ['eat', '😋'], ['drink', '🥤'], ['sleep', '😴']]],
-    ['Feelings', '😊', [['happy', '😀'], ['sad', '😢'], ['mad', '😠'], ['scared', '😨'], ['tired', '😴'], ['silly', '🤪'], ['calm', 'calm'], ['hurt', '🤕']]],
-    ['Shapes', '🔺', [['circle', '🔵'], ['square', '🟦'], ['triangle', '🔺'], ['star', '⭐'], ['heart', '❤️']]]
+    ['Animals', '🐶', [['dog', 'dog'], ['cat', 'pet:kitten:sit'], ['pig', '🐷'], ['hen', '🐔'], ['fox', '🦊'], ['bug', '🐛'], ['rat', '🐀'], ['bat', '🦇'], ['pup', 'pet:pup:wave']]],
+    ['Food', '🍯', [['jam', '🍯'], ['ham', '🍖'], ['nut', '🥜'], ['yam', '🍠'], ['cup', '🥤'], ['mug', '☕']]],
+    ['Things That Go', '🚐', [['bus', 'bus'], ['van', '🚐'], ['jet', '✈️'], ['cab', '🚕']]],
+    ['At Home', '🛏️', [['bed', '🛏️'], ['tub', '🛁'], ['pot', '🍲'], ['pan', '🍳'], ['box', 'box'], ['bag', '👜'], ['can', '🥫'], ['pen', '🖊️'], ['pin', '📌'], ['map', '🗺️']]],
+    ['Outside', '☀️', [['sun', '☀️'], ['log', '🪵'], ['hut', '🛖'], ['web', '🕸️'], ['net', '🥅']]],
+    ['People', '👩🏾', [['mom', '👩🏾'], ['dad', '👨🏾'], ['kid', '🧒🏾']]],
+    ['Me', '🧢', [['leg', '🦵🏾'], ['lip', '👄'], ['hat', 'hat'], ['cap', '🧢']]],
+    ['Doing', '🏃🏾', [['run', '🏃🏾'], ['hop', '#a:jump'], ['hug', '#a:hug'], ['sit', 'calm'], ['nap', '😴'], ['dig', '⛏️'], ['cut', '✂️'], ['tap', '#a:clap']]],
+    ['Feelings', '😊', [['sad', '😢'], ['mad', '😠']]]
   ];
   const cpic = p => p.startsWith('#a:') ? SA.ace(p.slice(3)) : SA.pic(p);
   SA.screens.cards = { name: 'Word Cards', back: 'school', open(el) {
@@ -97,6 +93,6 @@
   SA.screens.findabc = { name: 'Letter Power', back: 'school', open: el => quiz(el, g => { const a = SA.rand(ABC); return { a, o: shuf(ABC.filter(x => x !== a)).slice(0, cnt(g)), say: ['Find the letter', a], show: `${SA.ic('play')}<b>${g < 6 ? a : '?'}</b>`, name: x => x }; }) };
   SA.screens.little = { name: 'Big and Little', back: 'school', open: el => quiz(el, g => { const a = SA.rand(ABC); return { a, o: shuf(ABC.filter(x => x !== a && !'BDPQIL'.includes(x))).slice(0, cnt(g)), say: ['Find the little letter', a], show: `${SA.ic('play')}<b>${a}</b>`, draw: x => x.toLowerCase(), name: x => x }; }) };
   SA.screens.findnum = { name: 'Number Power', back: 'school', open: el => quiz(el, g => { const a = R(1, top(g)); return { a, o: near(a, 1, top(g), cnt(g)), say: ['Find the number', NUM[a]], show: `${SA.ic('play')}<b>${g < 6 ? a : '?'}</b>`, name: x => NUM[x] }; }) };
-  SA.screens.howmany = { name: 'How Many?', back: 'school', open: el => quiz(el, g => { const a = R(1, Math.min(12, top(g))), o = SA.rand(['ball', 'car', 'cookie', 'apple', 'duck', 'fish', 'bus', 'hat']); return { a, o: near(a, 1, 12, cnt(g)), say: ['How many?'], show: `<span class="pile">${SA.obj(o).repeat(a)}</span>`, name: x => NUM[x] }; }) };
+  SA.screens.howmany = { name: 'How Many?', back: 'school', open: el => quiz(el, g => { const a = R(1, Math.min(12, top(g))), o = SA.rand(['dog', 'bus', 'hat', 'box', 'pig', 'sun', 'bug', 'cup']); return { a, o: near(a, 1, 12, cnt(g)), say: ['How many?'], show: `<span class="pile">${SA.tpic(o).repeat(a)}</span>`, name: x => NUM[x] }; }) };
   SA.screens.nextup = { name: 'What Comes Next?', back: 'school', open: el => quiz(el, g => { if (g % 2) { const s = R(0, 22); return { a: ABC[s + 3], o: shuf(ABC.filter((x, i) => i < s || i > s + 3)).slice(0, cnt(g)), say: [ABC[s], ABC[s + 1], ABC[s + 2], 'What comes next?'], show: `<span class="seq">${ABC.slice(s, s + 3).join(' ')} <i class="hole">?</i></span>`, name: x => x }; } const s = R(1, Math.max(1, top(g) - 3)); return { a: s + 3, o: near(s + 3, 1, 20, 9).filter(x => x < s || x > s + 3).slice(0, cnt(g)), say: [NUM[s], NUM[s + 1], NUM[s + 2], 'What comes next?'], show: `<span class="seq">${s} ${s + 1} ${s + 2} <i class="hole">?</i></span>`, name: x => NUM[x] }; }) };
 })();

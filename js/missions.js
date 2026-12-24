@@ -10,7 +10,7 @@
   const RUN = {
     /* 1 and 5: light the city, with any sound or with the word */
     any(el, l, x) { const c = SA.city(el, { any: true, n: l.turns, done: x.done }); return c.stop; },
-    city(el, l, x) { const c = SA.city(el, { any: false, n: l.turns, done: x.done }); SA.checkPill($('.stage', el), true); SA.onStar = () => { c.lit('You said light!'); return 'light'; }; return c.stop; },
+    city(el, l, x) { const c = SA.city(el, { any: false, n: l.turns, done: x.done, word: 'zap' }); SA.checkPill($('.stage', el), true); SA.onStar = () => { c.lit('You said zap!'); return 'zap'; }; return c.stop; },
 
     /* 2: hold a sound to fill the rocket. Every try counts for something: the fuel never drops below half of his best. */
     long(el, l, x) {
@@ -68,7 +68,7 @@
       if (gone) return; stop && stop(); bar(); stop = bar = null; SA.onStar = null; played()[n] = Math.min(3, (played()[n] || 0) + 1); SA.save(); const nx = LV[n + 1];
       el.innerHTML = `<div class="stage mid won">${SA.ace('cheer')}<h2>Mission complete!</h2><div class="stars">${stars(n)}</div><div class="chips"><button class="ag">Play again</button>${nx ? `<button class="on" data-go="mission:${n + 1}">Next: ${nx.name}</button>` : '<button class="on" data-go="missions">All missions</button>'}</div></div>`; $('.ag', el).onclick = () => SA.go('mission:' + n); S.yay(); SA.sparkleOn($('.won .ace', el), 24); (async () => { for (const t of ['jump', 'dance', 'clap', 'proud']) { const i = $('.won .ace', el); if (!i) return; await SA.trick(i, t, 'cheer'); } })(); SA.say('Mission complete! You are a hero!');
     };
-    const intro = SA.say(l.say); stop = RUN[l.type](el, l, { done, intro }); bar = SA.voiceBar(el, { long: 'Hold', again: 'Knock', any: 'Light!', city: 'Light!' }[l.type] || 'Tap');
+    const intro = SA.say(l.say); stop = RUN[l.type](el, l, { done, intro }); bar = SA.voiceBar(el, { long: 'Hold', again: 'Knock', any: 'Light!', city: 'Zap!' }[l.type] || 'Tap');
     return () => { gone = true; stop && stop(); bar && bar(); SA.onStar = null; };
   } };
 })();

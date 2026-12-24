@@ -35,7 +35,7 @@
   } };
 
   /* the sleeping city. any = every sound turns on a light; otherwise only the word "light" (or a close try) does */
-  SA.city = (el, { any, n: N = 12, done }) => {
+  SA.city = (el, { any, n: N = 12, done, word: WD = 'light' }) => {
     const H = [46, 70, 55, 82, 62, 90, 58, 76, 50, 86, 64, 72].slice(0, N), C = ['#f7c04a', '#5fd3c4', '#ff8a65', '#8fd16f', '#7fb4ff', '#ffb0c8'];
     el.innerHTML = `<div class="stage city"><div class="moon"></div><p class="heard" role="status"></p><div class="blds">${H.map((h, i) => `<i style="height:${h}%;--c:${C[i % 6]}">${'<b></b>'.repeat(Math.floor(h / 11) * 2)}</i>`).join('')}</div><div class="cityace">${SA.ace('sing')}</div></div>`;
     const bl = $$('.blds i', el), order = bl.map((_, i) => i).sort(() => Math.random() - .5), cap = t => { $('.heard', el).textContent = t; }; let n = 0, busy = false, miss = 0, stop = () => {}, idle;
@@ -44,9 +44,9 @@
       if (n === N) { busy = true; clearTimeout(idle); $('.cityace', el).innerHTML = SA.ace('cheer'); SA.trick($('.cityace .ace', el), 'dance', 'cheer'); S.yay(); M.mute(1.5); await wait(900); await SA.say('You lit up the whole city!'); if (!el.isConnected) return; if (done) return done(); await wait(2500); if (!el.isConnected) return; bl.forEach(b => b.classList.remove('lit')); $('.cityace', el).innerHTML = SA.ace('sing'); n = 0; busy = false; cap(''); nudge(); }
     };
     /* quiet for a while: Ace says the word once more. He never turns the light on for a wrong word. */
-    const nudge = () => { clearTimeout(idle); if (!any) idle = setTimeout(async () => { if (!el.isConnected || busy) return; if (!M.active && !SA.ear.busy) await SA.say('light!'); nudge(); }, SA.set.wait * 1600); };
+    const nudge = () => { clearTimeout(idle); if (!any) idle = setTimeout(async () => { if (!el.isConnected || busy) return; if (!M.active && !SA.ear.busy) await SA.say(WD + '!'); nudge(); }, SA.set.wait * 1600); };
     const lev = M.listen(e => { if (e.type === 'level') { const a = $('.cityace .ace', el); if (a) a.style.transform = `scale(${1 + e.level * .12})`; } else if (e.type === 'sound' && (any || e.tap)) lit(); });
-    if (!any) stop = SA.turn('light', (k, w, o) => { if (busy || k === 'tap') return; if (k !== 'sound') return lit(k === 'word' ? 'You said light!' : 'So close! Great try!'); cap(o ? `I heard "${o}". Say light!` : 'I heard you! Say light!'); S.bell(0, 72, .08); nudge(); if (++miss % 2 === 0) SA.say('light!'); }, true);
+    if (!any) stop = SA.turn(WD, (k, w, o) => { if (busy || k === 'tap') return; if (k !== 'sound') return lit(k === 'word' ? `You said ${WD}!` : 'So close! Great try!'); cap(o ? `I heard "${o}". Say ${WD}!` : `I heard you! Say ${WD}!`); S.bell(0, 72, .08); nudge(); if (++miss % 2 === 0) SA.say(WD + '!'); }, true);
     bl.forEach(b => b.onclick = () => lit()); nudge(); return { lit, stop() { clearTimeout(idle); lev(); stop(); } };
   };
   SA.screens.city = { name: 'Light the City', back: 'power', open(el) {
