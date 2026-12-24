@@ -6,7 +6,7 @@
 
   /* ---------- Power Voice: any sound makes something wonderful happen ---------- */
   SA.screens.power = { name: 'Power Voice', open(el) {
-    SA.menu(el, [{ go: 'fly', name: 'Fly', pic: SA.ace('fly'), c: '#2f9e6e' }, { go: 'city', name: 'Light the City', pic: SA.obj('light'), c: '#c98a12' }, { go: 'echo', name: 'Echo Bot', pic: SA.obj('bot'), c: '#1f8f9c' }, { go: 'does', name: 'What Can Ace Do?', pic: SA.ace('jump'), c: '#4a6fc4' }, { go: 'mouth', name: 'Mouth Moves', pic: SA.ace('ooh'), c: '#d9603b' }, { go: 'duo', name: 'Two Words', pic: '<span class="num">1+1</span>', c: '#b5482a' }, { go: 'party', name: 'Hero Dance', pic: SA.ace('dance_l'), c: '#8a4a8f' }]);
+    SA.menu(el, [{ go: 'sounds', name: 'Copy the Sound', pic: SA.obj('dog'), c: '#c98a12' }, { go: 'fly', name: 'Fly', pic: SA.ace('fly'), c: '#2f9e6e' }, { go: 'city', name: 'Light the City', pic: SA.obj('light'), c: '#c98a12' }, { go: 'echo', name: 'Echo Bot', pic: SA.obj('bot'), c: '#1f8f9c' }, { go: 'does', name: 'What Can Ace Do?', pic: SA.ace('jump'), c: '#4a6fc4' }, { go: 'mouth', name: 'Mouth Moves', pic: SA.ace('ooh'), c: '#d9603b' }, { go: 'duo', name: 'Two Words', pic: '<span class="num">1+1</span>', c: '#b5482a' }, { go: 'party', name: 'Hero Dance', pic: SA.ace('dance_l'), c: '#8a4a8f' }]);
   } };
 
   SA.screens.fly = { name: 'Fly', back: 'power', say: 'Make a sound. Any sound! Ace flies.', open(el) {
@@ -65,6 +65,39 @@
     $('.bot', el).onclick = echo;
     const off = M.listen(e => { if (e.type === 'level') ring.style.setProperty('--l', e.level); if (e.type === 'end' && !busy) { if (!e.tap) { const b = M.grab(Math.min(3.6, e.dur / 1000 + .75)); if (b) last = b; } echo(); } });
     const b = SA.voiceBar(el, 'Boop'); return () => { off(); b(); last = null; };
+  } };
+
+  /* ---------- Copy the Sound: Ace makes a fun sound, then waits for HIS turn. Any sound he makes is a win. ---------- */
+  SA.screens.sounds = { name: 'Copy the Sound', back: 'power', say: 'Copy the sound! Any sound is great.', open(el) {
+    const L = SA.W.sounds; let i = 0, token = 0, got = null;
+    el.innerHTML = `<div class="stage say"><div class="scene"></div>${SA.cueHTML}<div class="nav"><button class="prev" aria-label="Last sound">${SA.ic('prev')}</button><button class="again" aria-label="Do it again">${SA.ic('again')}</button><button class="next" aria-label="Next sound">${SA.ic('next')}</button></div></div>`;
+    const cap = x => { $('.heard', el).textContent = x; }, sc = $('.scene', el), wd = $('.word', el), arc = $('.arc', wd), pose = p => SA.pose($('.cue .ace', el), p);
+    /* his turn: the ring fills while Ace waits quietly; a voice sound, a tap or the grown-up's star ends it */
+    const turn = ok => new Promise(res => {
+      wd.classList.remove('near'); wd.classList.add('live'); arc.style.transition = 'none'; arc.style.strokeDashoffset = 100; arc.getBoundingClientRect(); arc.style.transition = `stroke-dashoffset ${SA.set.wait}s linear`; arc.style.strokeDashoffset = 0;
+      let done = false; const fin = r => { if (done) return; done = true; off(); got = null; res(r); };
+      got = fin; const off = M.listen(e => { if (e.type === 'end' && (e.tap || e.dur >= 180)) fin(e.tap ? 'tap' : 'sound'); });
+      (async () => { await wait(SA.set.wait * 1000); for (let k = 0; k < 20 && M.active; k++) await wait(150); if (ok()) fin('time'); else fin(null); })();
+    });
+    async function trial() {
+      const my = ++token, it = L[i], ok = () => my === token && el.isConnected; cap('');
+      wd.classList.remove('live', 'yes', 'near'); $('b', wd).textContent = it.s; pose('sing'); SA.scene(sc, it); sc.classList.remove('act', 'helped');
+      await wait(350); if (!ok()) return; await SA.say(it.lead + ' ' + it.s + '!'); if (!ok()) return;
+      let r = 'time';
+      for (let n = 0; n < 3 && r === 'time'; n++) {
+        if (n) { wd.classList.add('near'); pose('sing'); await SA.say(it.s + '!'); if (!ok()) return; }
+        pose('listen'); cap(n ? 'Your turn!' : ''); r = await turn(ok); if (!r || !ok()) return;
+      }
+      wd.classList.remove('live', 'near');
+      if (r !== 'time') { SA.count('sounds', it.s); wd.classList.add('yes'); S.yay(); pose('cheer'); SA.sparkleOn(wd, 22); cap(r === 'sound' ? 'I heard you! Great sound!' : 'Great job!'); }
+      else { sc.classList.add('helped'); pose('wave'); cap(''); }
+      SA.act(sc, it); await wait(700); if (!ok()) return; await SA.say(r !== 'time' ? 'Yay! ' + it.s + '!' : it.s + '!'); if (!ok()) return;
+      await wait(2600); if (!ok()) return; i = (i + 1) % L.length; trial();
+    }
+    wd.onclick = () => { if (got) { SA.count('taps', L[i].s); got('tap'); } else SA.say(L[i].s); };
+    SA.onStar = () => { if (got) got('star'); return L[i].s; };
+    const go = d => { SA.hush(); if (got) got(null); i = (i + d + L.length) % L.length; trial(); }; $('.next', el).onclick = () => go(1); $('.prev', el).onclick = () => go(-1); $('.again', el).onclick = () => go(0);
+    const b = SA.voiceBar(el, 'Tap'); trial(); return () => { token++; if (got) got(null); b(); SA.onStar = null; };
   } };
 
   /* ---------- shared by Say and Go and Hero Missions ---------- */

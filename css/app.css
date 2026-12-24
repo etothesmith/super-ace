@@ -282,3 +282,4 @@ select,textarea{font:inherit;font-size:17px;background:var(--panel);color:var(--
 .pad .pic,.loop .pic{font-style:normal;font-size:30px;line-height:1}.loops{grid-template-columns:repeat(3,minmax(0,1fr))}.loop{flex-direction:column;gap:4px;font-size:18px;min-height:84px}
 .ctl .slow,.ctl .fast{font-size:30px}
 .beat .chips.tabs{flex-wrap:nowrap;gap:6px;padding:8px}.beat .chips.tabs button{flex:1 1 0;min-width:0;padding:4px 2px;flex-direction:column;display:flex;align-items:center;justify-content:center;font-size:13px;min-height:62px;border-radius:18px}.beat .chips.tabs .ci{margin:0;font-size:24px}
+.scene .it .emo{display:block;font-size:min(24dvh,52vw);line-height:1.1;height:100%;text-align:center}

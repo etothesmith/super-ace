@@ -24,6 +24,7 @@
     talk: 'Talk! Tap pictures to say what you want.',
     fly: 'Fly! Make any sound, and Ace flies.',
     city: 'Light the City! Your voice turns on the city lights.',
+    sounds: 'Copy the Sound! Ace makes a fun sound. Then you make a sound too.',
     echo: 'Echo Bot! Say something, and the robot says it back.',
     does: 'What can Ace do?',
     mouth: 'Watch my mouth. Now you!',

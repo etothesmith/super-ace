@@ -10,6 +10,25 @@ SA.W = {
     ['tired', '🥱', 'how'], ['too loud', '🙉', 'how'], ['break', '🛋️', 'thing'], ['hug', '🤗', 'say']
   ],
   /* Say and Go: lead-in, then a pause for him, then the thing happens. */
+  /* Copy the Sound: fun sounds come before first words. Any sound he makes counts. */
+  sounds: [
+    { s: 'moo', lead: 'The cow says', pic: '🐄', act: 'wiggle' },
+    { s: 'woof', lead: 'The dog says', pic: 'dog', act: 'wiggle' },
+    { s: 'vroom', lead: 'The car goes', pic: 'car', act: 'drive' },
+    { s: 'pop', lead: 'Bubbles go', pic: 'bubbles', act: 'pop' },
+    { s: 'quack', lead: 'The duck says', pic: 'duck', act: 'wiggle' },
+    { s: 'whee', lead: 'Ace goes', pic: 'ace', act: 'up' },
+    { s: 'beep beep', lead: 'The truck goes', pic: 'truck', act: 'drive' },
+    { s: 'baa', lead: 'The sheep says', pic: '🐑', act: 'wiggle' },
+    { s: 'boom', lead: 'The drum goes', pic: 'drum', act: 'boom' },
+    { s: 'uh oh', lead: 'The box fell down.', pic: 'box', act: 'open' },
+    { s: 'meow', lead: 'The kitty says', pic: '🐱', act: 'wiggle' },
+    { s: 'choo choo', lead: 'The train goes', pic: 'train', act: 'drive' },
+    { s: 'mmm', lead: 'The cookie is yummy.', pic: 'cookie', act: 'bounce' },
+    { s: 'roar', lead: 'The lion says', pic: '🦁', act: 'boom' },
+    { s: 'buzz', lead: 'The bee says', pic: '🐝', act: 'wiggle' },
+    { s: 'splash', lead: 'The water goes', pic: 'water', act: 'bounce' }
+  ],
   go: [
     { w: 'go', lead: 'Ready, set', pic: 'car', act: 'drive' },
     { w: 'pop', lead: 'Bubbles go', pic: 'bubbles', act: 'pop' },

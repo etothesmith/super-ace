@@ -9,12 +9,12 @@
   SA.go = (id, fromHash) => {
     const [k, n] = id.split(':'), s = SA.screens[k]; if (!s) return SA.go('home');
     SA.unlock(); SA.hush(); if (close) { try { close(); } catch (e) { console.error(e); } } close = null; SA.onStar = null; const prev = cur; cur = id;
-    if (!['power', 'fly', 'city', 'echo', 'saygo', 'beatsay', 'stories', 'story', 'pets', 'pet', 'missions', 'mission', 'does', 'mouth', 'party', 'cards', 'deck', 'duo', 'spell'].includes(k)) SA.mic.stop();
+    if (!['power', 'sounds', 'fly', 'city', 'echo', 'saygo', 'beatsay', 'stories', 'story', 'pets', 'pet', 'missions', 'mission', 'does', 'mouth', 'party', 'cards', 'deck', 'duo', 'spell'].includes(k)) SA.mic.stop();
     main.innerHTML = ''; main.className = 's-' + k; const el = document.createElement('div'); el.className = 'screen'; main.append(el); scrollTo(0, 0);
     top.hidden = k === 'home'; $('#title').textContent = k === 'story' ? SA.W.stories[n].name : k === 'song' ? SA.W.songs[n].name : k === 'track' ? SA.W.tracks[n].name : s.name || '';
     $('#homeb').dataset.go = s.back || 'home'; $('#homeb').innerHTML = SA.ic(s.back ? 'prev' : 'home'); $('#homeb').setAttribute('aria-label', s.back ? 'Back' : 'Home');
     const tb = $('#talkb'); tb.hidden = k === 'grown'; tb.innerHTML = k === 'talk' && prev && prev !== 'talk' ? SA.ic('x') : SA.ic('talk') + '<span>Talk</span>'; tb.dataset.go = k === 'talk' ? (prev && prev !== 'talk' ? prev : 'home') : 'talk'; tb.setAttribute('aria-label', k === 'talk' ? 'Close Talk' : 'Talk');
-    $('#starb').hidden = !['saygo', 'beatsay', 'song', 'track', 'story', 'fly', 'city', 'echo', 'talk', 'pet', 'find', 'colors', 'count', 'letters', 'copy', 'mission', 'does', 'mouth', 'deck', 'findabc', 'little', 'findnum', 'howmany', 'nextup'].includes(k);
+    $('#starb').hidden = !['sounds', 'saygo', 'beatsay', 'song', 'track', 'story', 'fly', 'city', 'echo', 'talk', 'pet', 'find', 'colors', 'count', 'letters', 'copy', 'mission', 'does', 'mouth', 'deck', 'findabc', 'little', 'findnum', 'howmany', 'nextup'].includes(k);
     close = s.open(el, +n); if (s.say) SA.say(s.say);
     if (!fromHash) { try { history.replaceState(null, '', k === 'home' ? '#home' : '#' + id.replace(':', '-')); } catch (e) {} }
   };
