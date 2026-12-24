@@ -45,7 +45,10 @@ SA.W = {
   ],
   /* Full songs made with Gemini: drop an MP3 in assets/songs and add a line here. words = buttons he can tap along with. */
   tracks: [
-    { name: 'Your Hero Power', file: 'your-hero-power.mp3', pic: 'sing', c: '#b5482a', bpm: 75, words: [['go', 'car'], ['more', 'cookie'], ['up', '⬆️'], ['down', '⬇️'], ['pop', 'bubbles'], ['stop', '✋🏾']] }
+    { name: 'Your Hero Power', file: 'your-hero-power.mp3', pic: 'sing', c: '#b5482a', bpm: 75, words: [['go', 'car'], ['more', 'cookie'], ['up', '⬆️'], ['down', '⬇️'], ['pop', 'bubbles'], ['stop', '✋🏾']] },
+    { name: 'Vroom Vroom Go', file: 'vroom-go.mp3', pic: 'car', c: '#b5482a', bpm: 96, words: [['go', 'car'], ['stop', '✋🏾'], ['fast', '🏎️'], ['slow', '🐢'], ['beep', 'bus'], ['vroom', 'truck']] },
+    { name: 'Bubble Pop Party', file: 'bubble-pop.mp3', pic: 'bubbles', c: '#2a6f86', bpm: 92, words: [['pop', 'bubbles'], ['more', '➕'], ['up', '⬆️'], ['down', '⬇️'], ['big', '🎈'], ['bye', 'wave']] },
+    { name: 'Hero Words Song', file: 'hero-words.mp3', pic: 'cheer', c: '#4a6fc4', bpm: 88, words: [['help', '🆘'], ['yes', '👍🏾'], ['no', '👎🏾'], ['more', '➕'], ['all done', '🏁'], ['hi', 'wave']] }
   ],
   stories: [
     { id: 'beat', name: 'The Lost Beat', pic: 'bot', c: '#1f8f9c', pages: [

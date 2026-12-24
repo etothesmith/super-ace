@@ -36,9 +36,9 @@
     ['Siren', (s, t) => { if (s % 16 === 0) S.blip(t, nt(MEL[s % 16], 3), .06, 1.4, 12); }], ['Cheers', (s, t) => { if (s % 16 === 12) { S.clap(t, .25); S.clap(t + .07, .2); S.vox(t, nt(5, 2), .25, .5, 'e'); } }]
   ];
   /* ready-made beats: one tap plays a whole song (kit, mood, speed, grid, loops) */
-  const READY = [['🦸', 'Hero March', 'Rock', 'Hero', 96, 'March', [6]], ['⚡', 'Super Speed', 'Trap', 'Sunny', 132, 'Bounce', [2, 7]], ['🤖', 'Robot Dance', 'Robot', 'Space', 108, 'Disco', [7]],
-    ['🦖', 'Dino Stomp', 'Dino', 'Deep', 84, 'Stomp', [8]], ['🚀', 'Space Trip', 'Rocket', 'Dreamy', 90, 'Chill', [6, 10]], ['🌙', 'Night Patrol', 'Trap', 'Spooky', 80, 'Hip-hop', [3]],
-    ['🪩', 'Party Time', 'Disco', 'Happy', 118, 'Disco', [11]], ['🌴', 'Island Fun', 'Jungle', 'Sunny', 92, 'Island', [9]], ['🧸', 'Toy Parade', 'Toy box', 'Happy', 104, 'March', []], ['☁️', 'Sleepy Cloud', 'Splash', 'Dreamy', 64, 'Chill', [5]]];
+  const READY = [['🦸', 'Hero March', 'Rock', 'Hero', 96, 'March', [6], 'hero_march'], ['⚡', 'Super Speed', 'Trap', 'Sunny', 132, 'Bounce', [2, 7], 'super_speed'], ['🤖', 'Robot Dance', 'Robot', 'Space', 108, 'Disco', [7], 'robot_dance'],
+    ['🦖', 'Dino Stomp', 'Dino', 'Deep', 84, 'Stomp', [8], 'dino_stomp'], ['🚀', 'Space Trip', 'Rocket', 'Dreamy', 90, 'Chill', [6, 10], 'space_trip'], ['🌙', 'Night Patrol', 'Trap', 'Spooky', 80, 'Hip-hop', [3], 'night_patrol'],
+    ['🪩', 'Party Time', 'Disco', 'Happy', 118, 'Disco', [11], 'party_time'], ['🌴', 'Island Fun', 'Jungle', 'Sunny', 92, 'Island', [9], 'island_fun'], ['🧸', 'Toy Parade', 'Toy box', 'Happy', 104, 'March', [], 'toy_parade'], ['☁️', 'Sleepy Cloud', 'Splash', 'Dreamy', 64, 'Chill', [5], 'sleepy_cloud']];
   const PIC = { Boom: '💥', Clap: '👏', Tick: '⏱️', Bass: '🎸', Bell: '🔔', Ooh: '😮', Kick: '🦵', Snare: '🥁', Shaker: '🪇', Keys: '🎹', Hey: '👋', Thud: '🪨', Zap: '⚡', Bip: '🔹', Buzz: '🐝', Beep: '🤖', Boop: '🔵',
     Plunk: '🪣', Splash: '💦', Drip: '💧', Deep: '🌊', Drop: '💧', Whale: '🐋', Drum: '🥁', Tap: '👆', Shake: '🪇', Log: '🪵', Wood: '🪵', Call: '📣', Cymbal: '🔆', Guitar: '🎸', Yeah: '🤘', Thump: '💥', Ts: '✨',
     Funk: '🕺', Strings: '🎻', Woo: '🙌', Stomp: '🦶', Crunch: '🦴', Tail: '🦎', Rumble: '🌋', Roar: '🦖', Egg: '🥚', Launch: '🚀', Laser: '🔫', Star: '⭐', Orbit: '🪐', Alien: '👽', Boing: '🦘', Jingle: '🔔', Plonk: '🎶', 'Music box': '🎁', Squeak: '🐭',
@@ -61,15 +61,22 @@
     bp.onclick = () => toggle(); const tempo = d => { bpm = Math.max(50, Math.min(140, bpm + d)); clock && clock.bpm(bpm); keep(); }; $('.slow', el).onclick = () => tempo(-10); $('.fast', el).onclick = () => tempo(10);
     const press = (b, fn) => { b.onpointerdown = e => { e.preventDefault(); fn(); }; b.onkeydown = e => { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) { e.preventDefault(); fn(); } }; };
     const chips = (list, cur, at) => `<div class="chips">${list.map(k => `<button ${at}="${k}" class="${k === cur ? 'on' : ''}">${k}</button>`).join('')}</div>`;
-    let playing = -1;
+    let playing = -1, bed = null;
+    const bedStop = () => { if (bed) { bed.pause(); bed = null; } };
     const V = {
       ready() {
         view.className = 'view ready'; view.innerHTML = READY.map((r, i) => `<button class="rdy${playing === i ? ' on' : ''}" data-r="${i}" style="--c:${C[i % 6]}"><em>${r[0]}</em><b>${r[1]}</b></button>`).join('');
         $$('.rdy', view).forEach(b => b.onclick = () => {
           const i = +b.dataset.r, r = READY[i];
-          if (playing === i && clock) { toggle(false); playing = -1; V.ready(); return; }
-          toggle(false); kit = r[2]; mood = r[3]; bpm = r[4]; G = grid(PRE[r[5]] || PRE.Trap); live.clear(); r[6].forEach(k => live.add(k)); keep();
-          playing = i; V.ready(); SA.say(r[1] + '!').then(() => { if (el.isConnected && playing === i) toggle(true); });
+          if (playing === i && (clock || bed)) { toggle(false); bedStop(); playing = -1; V.ready(); return; }
+          toggle(false); bedStop(); kit = r[2]; mood = r[3]; bpm = r[4]; G = grid(PRE[r[5]] || PRE.Trap); live.clear(); r[6].forEach(k => live.add(k)); keep();
+          playing = i; V.ready(); SA.say(r[1] + '!').then(() => {
+            if (!el.isConnected || playing !== i) return;
+            if (!r[7]) return toggle(true);
+            // a real studio beat (made with ElevenMusic) loops underneath; the pads still play on top of it
+            bed = new Audio('assets/beats/' + r[7] + '.mp3'); bed.loop = true; bed.volume = Math.min(1, SA.set.vol * .8);
+            bed.play().catch(() => { bed = null; toggle(true); });
+          });
         });
       },
       pads() {
@@ -108,6 +115,6 @@
       }
     };
     const show = t => { tab = t; $$('.tabs button', el).forEach(b => b.classList.toggle('on', b.dataset.t === t)); V[t](); }; $$('.tabs button', el).forEach(b => b.onclick = () => show(b.dataset.t)); show('ready');
-    return () => { toggle(false); S.echo(false); M.stop(); };
+    return () => { toggle(false); bedStop(); S.echo(false); M.stop(); };
   } };
 })();
