@@ -8,7 +8,7 @@ it to the END of pack.mp3, so clips already there are never touched. Resumable; 
   GEMINI_API_KEY=... python3 tools/gemini_voice.py --mode samples              # audition voices
   GEMINI_API_KEY=... python3 tools/gemini_voice.py --mode full --voice Puck --pitch 1.2
 """
-import argparse, base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
+import argparse, threading, base64, json, os, re, subprocess, sys, time, urllib.error, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICE = os.path.join(ROOT, 'assets', 'voice')
@@ -25,7 +25,7 @@ class Empty(Exception):
     """Gemini answered without audio (it happens now and then): retry, then skip the line."""
 
 
-def tts(key, model, voice, style, text):
+def tts_ai(key, model, voice, style, text):
     url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
     body = {"contents": [{"parts": [{"text": f"{style}:\n{text}"}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
@@ -42,6 +42,26 @@ def tts(key, model, voice, style, text):
 
 
 TEMPO = 1.0   # set by --tempo: speed up (>1) or slow down the finished clip
+
+
+CLOUD = os.environ.get('GOOGLE_TTS_KEY')   # Google Cloud Text-to-Speech key: same Gemini voices, no daily cap (paid)
+CLOUD_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-tts']
+
+
+def tts_cloud(key, model, voice, style, text):
+    body = {"input": {"prompt": style, "text": text},
+            "voice": {"languageCode": "en-US", "name": voice, "modelName": model},
+            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}
+    req = urllib.request.Request('https://texttospeech.googleapis.com/v1/text:synthesize', data=json.dumps(body).encode(),
+                                 headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
+    with urllib.request.urlopen(req, timeout=120) as r:
+        data = json.load(r)
+    if not data.get('audioContent'): raise Empty('no audio')
+    return base64.b64decode(data['audioContent']), 'audio/wav'
+
+
+def tts(key, model, voice, style, text):
+    return (tts_cloud if CLOUD else tts_ai)(key, model, voice, style, text)
 
 
 def to_mp3(pcm, mime, pitch):
@@ -89,14 +109,15 @@ def main():
     ap.add_argument('--style', default='')
     ap.add_argument('--pitch', type=float, default=1.2)
     ap.add_argument('--tempo', type=float, default=1.0, help='speed of the finished clip (1.0 = as made)')
+    ap.add_argument('--workers', type=int, default=1, help='requests at once (use 8-12 with GOOGLE_TTS_KEY)')
     ap.add_argument('--limit', type=int, default=0, help='stop after this many new clips (0 = no limit)')
     ap.add_argument('--max-minutes', type=float, default=0)
     ap.add_argument('--delay', type=float, default=1.5)
     a = ap.parse_args()
-    key = os.environ.get('GEMINI_API_KEY')
+    key = CLOUD or os.environ.get('GEMINI_API_KEY')
     if not key: sys.exit('Set the GEMINI_API_KEY repository secret (Settings > Secrets and variables > Actions).')
     global TEMPO; TEMPO = a.tempo
-    models = MODELS[:]; style = a.style.strip() or DEFAULT_STYLE
+    models = CLOUD_MODELS[:] if CLOUD else MODELS[:]; style = a.style.strip() or DEFAULT_STYLE
 
     if a.mode == 'samples':
         d = os.path.join(VOICE, 'samples'); os.makedirs(d, exist_ok=True); made = []
@@ -120,18 +141,31 @@ def main():
             if k and k not in seen: seen.add(k); todo.append((k, t))
     print(f'{len(todo)} lines to make ({len(idx)} already have a clip), voice {a.voice} pitch {a.pitch}', flush=True)
     made, t0 = 0, time.time()
-    with open(pack_p, 'ab') as pack:
-        for k, t in todo:
-            if a.max_minutes and time.time() - t0 > a.max_minutes * 60: print('time limit, saving', flush=True); break
-            try: (pcm, mime), m = call(key, models, a.voice, style, t)
-            except Empty as e: print('skipped (next run):', t[:50], e, flush=True); continue
-            except RuntimeError as e: print('stopping:', e, flush=True); break
+    stop = threading.Event()
+    if a.limit: todo = todo[:a.limit]
+
+    def work(kt):
+        k, t = kt
+        if stop.is_set() or (a.max_minutes and time.time() - t0 > a.max_minutes * 60): return k, t, None, None
+        try:
+            (pcm, mime), m = call(key, models, a.voice, style, t)
             mp3 = to_mp3(pcm, mime, a.pitch)
+            if a.workers == 1: time.sleep(a.delay)
+            return k, t, m, mp3
+        except Empty as e:
+            return k, t, None, e
+        except RuntimeError as e:
+            stop.set(); return k, t, None, e
+
+    from concurrent.futures import ThreadPoolExecutor
+    with open(pack_p, 'ab') as pack, ThreadPoolExecutor(max(1, a.workers)) as ex:
+        for k, t, m, mp3 in ex.map(work, todo):
+            if not m:
+                if mp3: print('skipped:' if isinstance(mp3, Empty) else 'stopping:', t[:50], mp3, flush=True)
+                continue
             pack.write(mp3); pack.flush(); idx[k] = [size, len(mp3)]; size += len(mp3); made += 1
             json.dump(idx, open(idx_p, 'w'), separators=(',', ':'))
-            if made <= 5 or made % 10 == 0: print(f'made {made} via {m}', flush=True)
-            if a.limit and made >= a.limit: break
-            time.sleep(a.delay)
+            if made <= 5 or made % 25 == 0: print(f'made {made} via {m}', flush=True)
     print(f'done: {made} new clips; {len(idx)} clips in the pack', flush=True)
 
 
