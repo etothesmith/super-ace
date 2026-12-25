@@ -15,6 +15,7 @@ A superhero sound, music and first-words app. Plain HTML, CSS and JavaScript: no
 - `js/beatmaker.js`: Beat Maker (pads, loops, grid, keys, sound kits, moods, saved beats)
 - `js/pets.js`: Hero Pets
 - `js/school.js`: Hero School games, My Day schedule and timer
+- `js/coloring.js`: Hero Coloring, full-screen pictures (`assets/coloring`)
 - `js/calm.js`: Chill Cave, Talk board, Stories
 - `js/grownups.js`: coaching guide, progress, family voices and photos, settings
 

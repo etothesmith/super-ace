@@ -300,3 +300,15 @@ select,textarea{font:inherit;font-size:17px;background:var(--panel);color:var(--
 .thing.lit{filter:drop-shadow(0 0 14px #ffe9a3) drop-shadow(0 0 30px #ffd76a);animation:thingglow 3s ease-in-out infinite}
 @keyframes thingglow{50%{transform:translate(-50%,-50%) scale(1.06)}}
 @media (prefers-reduced-motion:reduce){.thing.lit{animation:none}}
+/* Hero Coloring: the picture fills the screen, crayons sit in one tray along the edge */
+.cgal{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;padding:12px 14px 20px;align-content:start;grid-auto-rows:max-content;max-width:1000px;width:100%;margin:0 auto}
+.cpic{position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#fff;padding:0}.cpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.cpic i{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;background:var(--deep);color:var(--gold);display:grid;place-items:center}.cpic i .ic{width:26px;height:26px}
+.s-colorpage .screen{padding:0;height:100dvh}.s-colorpage .cpage{flex:1;display:flex;flex-direction:column;min-height:0}
+body:has(.s-colorpage) #top{position:fixed;left:0;right:0;background:none;height:auto;padding:calc(8px + var(--sat)) 10px 0;pointer-events:none}body:has(.s-colorpage) #top .tb{pointer-events:auto;height:54px;min-width:54px;box-shadow:0 2px 8px rgba(0,0,0,.35)}body:has(.s-colorpage) #talkb span{display:none}
+.cwrap{position:relative;flex:1;min-height:0;min-width:0;overflow:hidden;background:#fff}.cwrap canvas{position:absolute;left:50%;top:0;transform:translate(-50%,0);touch-action:none;display:block}
+.ctray{flex:none;display:grid;grid-template-columns:repeat(8,1fr);gap:8px 7px;padding:10px 10px calc(10px + var(--sab));background:var(--deep)}
+.cray,.ctool{height:52px;border-radius:14px;border:3px solid rgba(255,255,255,.55);display:grid;place-items:center;padding:0;min-width:0}.cray{background:var(--c)}.cray.on{border-color:#fff;box-shadow:0 0 0 4px var(--gold);transform:translateY(-3px)}
+.ctool{background:var(--panel);color:#fff}.ctool svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ctool.on{background:var(--gold);color:var(--dark)}.ctool.yes{background:#3f9b46}
+@media(min-width:640px) and (orientation:portrait){.cray,.ctool{height:70px}}
+@media(orientation:landscape){.s-colorpage .cpage{flex-direction:row}.ctray{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(8,minmax(0,1fr));width:clamp(120px,16vw,180px);padding:calc(10px + var(--sat)) calc(10px + env(safe-area-inset-right,0px)) calc(10px + var(--sab)) 10px}.cray,.ctool{height:100%}body:has(.s-colorpage) #top{right:clamp(120px,16vw,180px)}}
+.tiles .tile:last-child:nth-child(3n+1){grid-column:1/-1}@media(min-width:760px){.tiles .tile:last-child:nth-child(3n+1){grid-column:auto}.tiles .tile:last-child:nth-child(4n+1){grid-column:1/-1}}
