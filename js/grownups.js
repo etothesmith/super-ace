@@ -16,7 +16,7 @@
     const go = k => { $$('.gu>.chips button', el).forEach(b => b.classList.toggle('on', b.dataset.k === k)); T[k][1]($('.gub', el)); }; $$('.gu>.chips button', el).forEach(b => b.onclick = () => go(b.dataset.k)); go('how');
   }
   function how(b) {
-    b.innerHTML = `<h2>Play it with him, 5 to 10 minutes at a time</h2>
+    b.innerHTML = `<a class="parents-link" href="parents.html">📖 Open the swipe guide</a><h2>Play it with him, 5 to 10 minutes at a time</h2>
     <p>The app gets sounds started. You turn them into talking, so sit beside him, face to face when you can.</p>
     <ol><li><b>Start with what he loves.</b> Chill Cave or Beat Maker first. A settled body makes sounds more easily.</li>
     <li><b>Follow with a voice game.</b> Start with Fly or the first Hero Missions, where any sound counts: a hum, a squeal, "ah." Copy his sound back to him.</li>
