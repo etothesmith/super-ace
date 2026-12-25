@@ -25,9 +25,9 @@ class Empty(Exception):
     """Gemini answered without audio (it happens now and then): retry, then skip the line."""
 
 
-def tts_ai(key, model, voice, style, text):
-    url = f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
-    body = {"contents": [{"parts": [{"text": f"{style}:\n{text}"}]}],
+def tts_ai(key, model, voice, style, text, url=None):
+    url = url or f'https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent'
+    body = {"contents": [{"role": "user", "parts": [{"text": f"{style}:\n{text}"}]}],
             "generationConfig": {"responseModalities": ["AUDIO"],
                                  "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}}}}
     req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
@@ -44,20 +44,12 @@ def tts_ai(key, model, voice, style, text):
 TEMPO = 1.0   # set by --tempo: speed up (>1) or slow down the finished clip
 
 
-CLOUD = os.environ.get('GOOGLE_TTS_KEY')   # Google Cloud Text-to-Speech key: same Gemini voices, no daily cap (paid)
-CLOUD_MODELS = ['gemini-2.5-flash-tts', 'gemini-2.5-pro-tts']
+CLOUD = os.environ.get('GOOGLE_TTS_KEY')   # Google Cloud key bound to a service account: same Gemini voices through Agent Platform (Vertex AI), paid, no daily cap
+CLOUD_MODELS = ['gemini-2.5-flash-tts', 'gemini-2.5-flash-preview-tts', 'gemini-2.5-pro-tts']
 
 
 def tts_cloud(key, model, voice, style, text):
-    body = {"input": {"prompt": style, "text": text},
-            "voice": {"languageCode": "en-US", "name": voice, "modelName": model},
-            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}
-    req = urllib.request.Request('https://texttospeech.googleapis.com/v1/text:synthesize', data=json.dumps(body).encode(),
-                                 headers={'Content-Type': 'application/json', 'x-goog-api-key': key})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        data = json.load(r)
-    if not data.get('audioContent'): raise Empty('no audio')
-    return base64.b64decode(data['audioContent']), 'audio/wav'
+    return tts_ai(key, model, voice, style, text, url=f'https://aiplatform.googleapis.com/v1/publishers/google/models/{model}:generateContent')
 
 
 def tts(key, model, voice, style, text):
@@ -91,8 +83,9 @@ def call(key, models, voice, style, text):
                 time.sleep(3); break
             except urllib.error.HTTPError as e:
                 msg = e.read().decode(errors='ignore')[:300]
-                if e.code == 404 or (e.code == 400 and 'model' in msg.lower()):
-                    models.remove(m); last = f'{m}: {e.code} {msg}'; continue
+                if e.code == 404 or (e.code == 400 and 'model' in msg.lower()) or (e.code == 403 and 'may not exist' in msg and len(models) > 1):
+                    if m in models: models.remove(m)
+                    last = f'{m}: {e.code} {msg}'; continue
                 if e.code == 429 or e.code >= 500:
                     # each model has its own quota: try the next model before waiting
                     last = f'{e.code} {msg}'; print(f'  {m}: {e.code}, trying next model / waiting... {msg[:120]}', flush=True); continue
