@@ -17,7 +17,8 @@
 <body>
 <header id="top" hidden><button id="homeb" class="tb" data-go="home"></button><h1 id="title"></h1><button id="starb" class="tb" aria-label="He said it. Hold to add a star."></button><button id="talkb" class="tb talkb" data-go="talk"></button></header>
 <main id="main"></main>
-<div id="splash"><h1>Super Ace</h1><img class="ace" src="assets/ace/fly.webp" alt="Super Ace, a smiling boy superhero in a green suit and gold cape, flying over the city"><div class="startw"><button id="start">Play</button><a class="parents-link" href="parents.html">📖 For Parents: how the games work</a></div></div>
+<div id="splash"><h1>Super Ace</h1><img class="ace" src="assets/ace/fly.webp" alt="Super Ace, a smiling boy superhero in a green suit and gold cape, flying over the city"><div class="startw"><button id="start">Play</button><a class="parents-link" id="parentsLink" href="parents.html">📖 For Parents: how the games work</a><script>/* For Parents shows on the start screen the first time only; after that it lives in the grown-up settings */
+(function(){var k='sa-parent-guide-seen',a=document.getElementById('parentsLink'),seen=function(){try{localStorage.setItem(k,'1')}catch(e){}};try{if(localStorage.getItem(k))a.remove()}catch(e){}document.getElementById('start').addEventListener('click',seen);a.addEventListener('click',seen)})();</script></div></div>
 <script src="js/core.js"></script>
 <script src="js/listen.js"></script>
 <script src="js/words.js"></script>
