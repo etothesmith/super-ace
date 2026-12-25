@@ -1,0 +1,31 @@
+name: Get new voice clips
+
+# Ace's voice clips are made in the princess-genesis project (its Gemini key works) and kept on its
+# "ace-voice" branch. This copies any new clips into the app every day.
+on:
+  schedule:
+    - cron: '47 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: Copy new clips
+        run: |
+          git clone -q --depth 1 --branch ace-voice https://github.com/etothesmith/princess-genesis.git /tmp/v || { echo "no clips yet"; exit 0; }
+          new=$(python3 -c "import json;print(len(json.load(open('/tmp/v/voice/index.json'))))")
+          old=$(python3 -c "import json;print(len(json.load(open('assets/voice/index.json'))))")
+          echo "clips: app $old, made $new"
+          [ "$new" -gt "$old" ] || exit 0
+          cp /tmp/v/voice/index.json /tmp/v/voice/pack.mp3 assets/voice/
+          n=$(grep -o "super-ace-v[0-9]*" sw.js | head -1 | grep -o "[0-9]*$"); sed -i "s/super-ace-v$n/super-ace-v$((n+1))/" sw.js
+          git config user.name "github-actions[bot]"
+          git config user.email "41898299+github-actions[bot]@users.noreply.github.com"
+          git add assets/voice sw.js
+          git commit -qm "Voice: $((new-old)) new clips ($new in all)"
+          git push -q

@@ -41,6 +41,9 @@ def tts(key, model, voice, style, text):
     raise Empty(str(reason))
 
 
+TEMPO = 1.0   # set by --tempo: speed up (>1) or slow down the finished clip
+
+
 def to_mp3(pcm, mime, pitch):
     """One clip -> MP3 bytes (24 kHz mono 48 kbps, the same as the rest of pack.mp3)."""
     rate = 24000
@@ -50,6 +53,7 @@ def to_mp3(pcm, mime, pitch):
     fmt = ['-f', 's16le', '-ar', str(rate), '-ac', '1'] if 'wav' not in mime else []
     trim = 'silenceremove=start_periods=1:start_threshold=-45dB,areverse,silenceremove=start_periods=1:start_threshold=-45dB,areverse'
     shift = f'asetrate={int(rate * pitch)},aresample=24000,atempo={1 / pitch:.4f},' if abs(pitch - 1) > 0.001 else 'aresample=24000,'
+    if abs(TEMPO - 1) > 0.001: shift += f'atempo={TEMPO:.4f},'
     return subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', *fmt, '-i', 'pipe:0', '-af', shift + trim, '-ac', '1', '-ar', '24000', '-b:a', '48k', '-f', 'mp3', 'pipe:1'],
                           input=pcm, check=True, capture_output=True).stdout
 
@@ -84,12 +88,14 @@ def main():
     ap.add_argument('--voice', default='Puck')
     ap.add_argument('--style', default='')
     ap.add_argument('--pitch', type=float, default=1.2)
+    ap.add_argument('--tempo', type=float, default=1.0, help='speed of the finished clip (1.0 = as made)')
     ap.add_argument('--limit', type=int, default=0, help='stop after this many new clips (0 = no limit)')
     ap.add_argument('--max-minutes', type=float, default=0)
     ap.add_argument('--delay', type=float, default=1.5)
     a = ap.parse_args()
     key = os.environ.get('GEMINI_API_KEY')
     if not key: sys.exit('Set the GEMINI_API_KEY repository secret (Settings > Secrets and variables > Actions).')
+    global TEMPO; TEMPO = a.tempo
     models = MODELS[:]; style = a.style.strip() or DEFAULT_STYLE
 
     if a.mode == 'samples':
