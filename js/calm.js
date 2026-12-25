@@ -5,6 +5,7 @@
   SA.screens.chill = { name: 'Chill Cave', open(el) {
     const ic = (s) => `<svg class="obj" viewBox="0 0 100 100">${s}</svg>`;
     SA.menu(el, [
+      { go: 'lights', name: 'Light Room', c: '#3a2a6b', pic: ic('<circle cx="50" cy="44" r="34" fill="#ffe9a3" opacity=".35"/><path d="M50 14a26 26 0 0 0-15 47c4 3 6 8 6 12h18c0-4 2-9 6-12a26 26 0 0 0-15-47z" fill="#f7c04a"/><rect x="40" y="76" width="20" height="10" rx="3" fill="#7fb4ff"/>') },
       { go: 'spin', name: 'Spinner', c: '#1f8f9c', pic: ic('<g fill="#f7c04a"><circle cx="50" cy="24" r="20"/><circle cx="27" cy="64" r="20"/><circle cx="73" cy="64" r="20"/><circle cx="50" cy="51" r="19"/></g><g fill="#123547"><circle cx="50" cy="24" r="9"/><circle cx="27" cy="64" r="9"/><circle cx="73" cy="64" r="9"/><circle cx="50" cy="51" r="9"/></g>') },
       { go: 'popit', name: 'Pop It', c: '#d9603b', pic: ic(COL.concat(COL.slice(0, 3)).map((c, i) => `<circle cx="${22 + i % 3 * 28}" cy="${22 + Math.floor(i / 3) * 28}" r="12" fill="${c}"/>`).join('')) },
       { go: 'paint', name: 'Light Paint', c: '#4a6fc4', pic: ic('<path d="M12 70C30 10 45 95 60 45S88 25 90 30" fill="none" stroke="#ffd76a" stroke-width="11" stroke-linecap="round"/><path d="M14 88C40 60 60 100 88 66" fill="none" stroke="#5fd3c4" stroke-width="9" stroke-linecap="round"/>') },
