@@ -45,7 +45,7 @@ TEMPO = 1.0   # set by --tempo: speed up (>1) or slow down the finished clip
 
 
 CLOUD = os.environ.get('GOOGLE_TTS_KEY')   # Google Cloud Text-to-Speech key: same Gemini voices, no daily cap (paid)
-CLOUD_MODELS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-tts', 'gemini-2.5-pro-tts']
+CLOUD_MODELS = ['gemini-2.5-flash-tts', 'gemini-2.5-pro-tts']
 
 
 def tts_cloud(key, model, voice, style, text):
